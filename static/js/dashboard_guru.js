@@ -908,44 +908,35 @@
             const cekWaktuKelasIni = new Date().getTime();
             const tugasAktifKelasIni = tasksKelasIni.filter(t => !t.deadlineTimestamp || cekWaktuKelasIni < t.deadlineTimestamp || t.studentSubmitted);
 
-            let activeTaskHTML = "";
-            if (tugasAktifKelasIni.length > 0) {
-                // PERMINTAAN: kartu ringkas di Beranda ini TIDAK BOLEH jadi
-                // tempat guru A ngutak-ngatik (atur waktu/hapus) tugas buatan
-                // guru B. Jadi tugas dipilah dua: milik guru yang sedang login
-                // (tampil lengkap + tombol aksi, seperti sebelumnya), dan milik
-                // guru lain (cuma ditandai ringkas "ada tugas dari guru lain",
-                // TANPA judul/isi/tombol apa pun -- guru harus buka "Denah
-                // Kelas" kalau mau lihat detailnya, dan di sana pun read-only).
-                const tugasMilikSendiri = tugasAktifKelasIni.filter(t => tugasIniMilikGuruLogin(t));
-                const jumlahTugasGuruLain = tugasAktifKelasIni.length - tugasMilikSendiri.length;
+            // Ringkasan tugas aktif, dihitung dari data: total, milik guru yang
+            // login, dan dari guru lain. Judul/isi tugas tidak ditampilkan di sini.
+            const jumlahAktif = tugasAktifKelasIni.length;
+            const jumlahDariAnda = tugasAktifKelasIni.filter(t => tugasIniMilikGuruLogin({ ...t, kelas: k.nama })).length;
+            const jumlahGuruLain = jumlahAktif - jumlahDariAnda;
 
-                activeTaskHTML = tugasMilikSendiri.map(data => `
-                    <div class="mt-2 p-2.5 bg-blue-50 border border-blue-200 rounded-xl flex items-center justify-between" onclick="event.stopPropagation()">
-                        <div class="text-xs">
-                            <span class="font-bold text-blue-700 block">${data.judul || data.tipe || '📌 Tugas'}</span>
-                            <span class="text-[10px] text-slate-500 block">${data.teks ? data.teks.substring(0, 20) + '...' : 'Instruksi Suara'}</span>
-                            <span class="text-[9px] font-bold text-amber-600 block mt-0.5">Tenggat: ${data.deadline || '-'}</span>
+            let activeTaskHTML = `
+                <div class="mt-2 px-3 py-2.5 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-xs text-slate-500">
+                    Belum ada tugas aktif
+                </div>
+            `;
+            if (jumlahAktif > 0) {
+                const labelAnda = jumlahDariAnda > 0
+                    ? `<span class="text-slate-500">${jumlahDariAnda} dari Anda</span>`
+                    : `<span class="font-bold text-amber-600">Belum ada dari Anda</span>`;
+                const barisGuruLain = jumlahGuruLain > 0
+                    ? `<div class="mt-1.5 pt-1.5 border-t border-blue-200 text-[11px] text-slate-500">
+                           <i class="fa-solid fa-user-group mr-1"></i>${jumlahGuruLain} tugas dari guru lain
+                       </div>`
+                    : '';
+                activeTaskHTML = `
+                    <div class="mt-2 px-3 py-2.5 bg-blue-50 border border-blue-200 rounded-xl text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                            <span class="font-bold text-blue-700"><i class="fa-solid fa-book mr-1.5"></i>${jumlahAktif} tugas aktif</span>
+                            ${labelAnda}
                         </div>
-                        <div class="flex items-center gap-1">
-                            <button onclick="bukaModalEditTugas('${k.nama}', '${data.id}'); event.stopPropagation();" class="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-[10px] font-bold transition-all shadow" title="Atur/Ubah Waktu">
-                                <i class="fa-solid fa-clock"></i>
-                            </button>
-                            <button onclick="hapusTugasByID('${k.nama}', '${data.id}'); event.stopPropagation();" class="px-2 py-1 bg-rose-500 hover:bg-rose-600 text-white rounded-lg text-[10px] font-bold transition-all shadow" title="Hapus Tugas">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </div>
+                        ${barisGuruLain}
                     </div>
-                `).join('');
-
-                if (jumlahTugasGuruLain > 0) {
-                    activeTaskHTML += `
-                        <div class="mt-2 p-2.5 bg-slate-50 border border-dashed border-slate-300 rounded-xl flex items-center gap-2 text-[10px] text-slate-500 italic">
-                            <i class="fa-solid fa-lock text-slate-400"></i>
-                            ${jumlahTugasGuruLain} tugas dari guru lain -- klik kartu ini untuk lihat lewat Denah Kelas
-                        </div>
-                    `;
-                }
+                `;
             }
 
             // FITUR TAMBAHAN: status pelanggaran LIVE kelas ini -- cuma
@@ -8502,7 +8493,7 @@
         function _tandaTugasSemuaKelas() {
             return daftarSeluruhKelasDummy.map(k =>
                 getTasksKelas(k.nama)
-                    .map(t => `${t.id}:${t.judul || ''}:${t.waktuKirimGuru || 0}:${t.deadlineTimestamp || 0}:${t.studentSubmitted ? 1 : 0}`)
+                    .map(t => `${t.id}:${t.judul || ''}:${t.waktuKirimGuru || 0}:${t.deadlineTimestamp || 0}:${t.studentSubmitted ? 1 : 0}:${t.deadlineTimestamp && Date.now() >= t.deadlineTimestamp ? 1 : 0}`)
                     .join(',')
             ).join('|');
         }
