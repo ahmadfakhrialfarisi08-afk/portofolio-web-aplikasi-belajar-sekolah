@@ -256,3 +256,57 @@
             var modal = document.getElementById('modal-profil-developer');
             if (modal) modal.classList.add('hidden');
         }
+
+        /* ---------- Sidebar guru: menu dikelompokkan dengan judul ----------
+           Hanya memindahkan tombol yang sudah ada (id, class, onclick tetap),
+           jadi switchTab() tidak perlu diubah. Menu yang tidak dikenali
+           dibiarkan di tempatnya. */
+        (function () {
+            var sidebar = document.getElementById('sidebar-utama');
+            var beranda = document.getElementById('btn-beranda');
+            if (!sidebar || !beranda) return;
+            var wadah = beranda.parentElement;
+            var semua = Array.prototype.slice.call(sidebar.querySelectorAll('button, a'));
+
+            function cariMenu(label) {
+                var el = semua.filter(function (m) {
+                    return m.textContent.replace(/\s+/g, ' ').toLowerCase().indexOf(label.toLowerCase()) !== -1;
+                })[0];
+                if (!el) return null;
+                // ikutkan pembungkusnya kalau pembungkus itu cuma berisi satu menu
+                while (el.parentElement && el.parentElement !== wadah && el.parentElement !== sidebar &&
+                       el.parentElement.querySelectorAll('button, a').length === 1) {
+                    el = el.parentElement;
+                }
+                return el;
+            }
+
+            var kelompok = [
+                ['Kelas & Siswa', ['Kelola Kelas', 'Input Absensi', 'Pelanggaran']],
+                ['Tugas & Penilaian', ['Rekap Semua Tugas', 'Penilaian Tugas']],
+                ['Pembantu Guru', ['SCORUS AI']],
+                ['Evaluasi', ['Konfirmasi Prestasi', 'Saran & Evaluasi']],
+                ['Lainnya', ['Akun Saya', 'About Us']]
+            ];
+
+            var posisi = beranda;
+            while (posisi.parentElement !== wadah) posisi = posisi.parentElement;
+
+            function taruh(el) {
+                wadah.insertBefore(el, posisi.nextSibling);
+                posisi = el;
+            }
+
+            kelompok.forEach(function (k) {
+                var menu = k[1].map(cariMenu).filter(Boolean);
+                if (!menu.length) return;
+                var judul = document.createElement('div');
+                judul.className = 'judul-kelompok-menu';
+                judul.textContent = k[0];
+                judul.style.cssText = 'margin:14px 4px 4px;padding:12px 12px 0;border-top:1px solid rgba(148,163,184,.25);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#64748b;';
+                taruh(judul);
+                menu.forEach(taruh);
+            });
+
+            sidebar.style.overflowY = 'auto';
+        })();
