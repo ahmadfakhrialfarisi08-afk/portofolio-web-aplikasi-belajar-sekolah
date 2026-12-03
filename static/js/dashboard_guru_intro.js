@@ -308,5 +308,25 @@
                 menu.forEach(taruh);
             });
 
-            sidebar.style.overflowY = 'auto';
+            // Rapikan: menu satu baris, rata kiri, jarak lebih rapat, logo tetap di atas
+            wadah.classList.add('wadah-menu-guru');
+            var gaya = document.createElement('style');
+            gaya.textContent =
+                '#sidebar-utama .nav-btn{padding-top:8px!important;padding-bottom:8px!important;text-align:left!important;white-space:nowrap;font-size:14px!important;flex-shrink:0}' +
+                '#sidebar-utama .nav-btn *{text-align:left}' +
+                '#sidebar-utama .wadah-menu-guru>*{margin-top:0!important;margin-bottom:2px!important;flex-shrink:0}' +
+                '#sidebar-utama .wadah-menu-guru>.judul-kelompok-menu{margin:6px 4px 2px!important;padding:8px 12px 0!important}' +
+                '#sidebar-utama .wadah-menu-guru{padding-top:8px!important;padding-bottom:16px!important;scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.45) transparent}';
+            document.head.appendChild(gaya);
+
+            if (wadah.parentElement === sidebar) {
+                sidebar.style.flexDirection = 'column';
+                sidebar.style.justifyContent = 'flex-start';
+                sidebar.style.overflow = 'hidden';
+                wadah.style.flex = '1 1 0';
+                wadah.style.minHeight = '0';
+                wadah.style.overflowY = 'auto';
+            } else {
+                sidebar.style.overflowY = 'auto';
+            }
         })();
