@@ -330,3 +330,11 @@
                 sidebar.style.overflowY = 'auto';
             }
         })();
+
+        /* ---------- Ikon menu Beranda Guru: speedometer diganti ikon rumah ---------- */
+        (function () {
+            var ikon = document.querySelector('#btn-beranda i');
+            if (!ikon) return;
+            ikon.classList.remove('fa-gauge', 'fa-gauge-high', 'fa-gauge-simple', 'fa-gauge-simple-high', 'fa-tachometer-alt', 'fa-dashboard');
+            ikon.classList.add('fa-house');
+        })();
