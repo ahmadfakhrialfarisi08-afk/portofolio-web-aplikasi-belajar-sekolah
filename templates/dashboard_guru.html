@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../static/css/dashboard_guru.css?v=20260923c">
     <link rel="stylesheet" href="../static/css/scorus_history.css?v=20261004d">
     <link rel="stylesheet" href="../static/css/pelanggaran.css">
@@ -1311,90 +1312,104 @@
             </section>
 
             <section id="tab-akun" class="tab-content hidden akun-page" aria-labelledby="akun-judul">
+                <!-- Isi variabel ini (atau kirim dari app.py) dengan route ganti password guru.
+                     Selama kosong, baris Keamanan tidak ditampilkan agar tidak ada tombol mati. -->
+                {% set url_password = url_ubah_password|default('', true) %}
+                {% set jabatan_guru = jabatan|default('Guru Produktif TKR / TKJ / TAV', true) %}
                 <div class="akun-wrap">
-                    <header>
+                    <header class="akun-kepala">
+                        <p class="akun-sekolah">SMK Banjar Asri Cimaung &middot; Portal Guru</p>
                         <h2 id="akun-judul" class="akun-judul">Akun Saya</h2>
-                        <p class="akun-sub">Identitas, profil, dan tampilan akun guru Anda.</p>
                     </header>
 
-                    <div class="akun-grid">
-                        <aside class="akun-identitas" aria-label="Identitas guru">
-                            <button type="button" class="akun-avatar" onclick="openExpandedPhotoGuru(event)" aria-label="Perbesar foto profil" title="Klik untuk memperbesar foto">
-                                <img id="akun-avatar-img" alt="Foto profil {{ username }}" draggable="false">
+                    <div class="akun-lembar">
+                        <div class="akun-baris akun-identitas">
+                            <button type="button" id="akun-avatar" class="akun-avatar" onclick="openExpandedPhotoGuru(event)" aria-label="Perbesar foto profil" disabled>
+                                <span id="akun-inisial" aria-hidden="true"></span>
+                                <img id="akun-avatar-img" alt="Foto profil {{ username }}" draggable="false" hidden>
                             </button>
                             <div class="akun-id-teks">
-                                <p class="akun-nama">{{ username }}</p>
+                                <p id="akun-nama" class="akun-nama">{{ username }}</p>
+                                <p class="akun-jabatan">{{ jabatan_guru }}</p>
                                 <p class="akun-user">@{{ login_username }}</p>
-                                <span class="akun-peran"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> Guru</span>
                             </div>
-                            <button type="button" id="akun-ganti-foto" class="akun-btn akun-btn-utama akun-id-aksi" onclick="akunGantiFoto()">
-                                <i class="fa-solid fa-camera" aria-hidden="true"></i> Ganti Foto Profil
-                            </button>
-                            <p class="akun-catatan akun-id-catatan">Foto tersimpan di browser dan perangkat ini saja, tidak ikut pindah ke perangkat lain.</p>
-                            <p id="akun-foto-status" class="akun-status akun-id-catatan" role="status" aria-live="polite"></p>
-                        </aside>
+                            <button type="button" id="akun-ganti-foto" class="akun-btn akun-btn-garis" onclick="akunGantiFoto()">Ganti foto</button>
+                            <p id="akun-foto-status" class="akun-status" role="status" aria-live="polite"></p>
+                        </div>
 
-                        <div class="akun-konten">
-                            <section class="akun-kartu" aria-labelledby="akun-h-profil">
-                                <h3 id="akun-h-profil" class="akun-h">Profil</h3>
-                                <dl class="akun-info">
-                                    <div class="akun-info-baris"><dt>Nama</dt><dd>{{ username }}</dd></div>
-                                    <div class="akun-info-baris"><dt>Username login</dt><dd>{{ login_username }}</dd></div>
-                                </dl>
-                                <p class="akun-catatan">Nama dan username hanya dapat dibaca di halaman ini.</p>
-
-                                <div class="akun-bidang">
-                                    <label for="akun-bio" class="akun-label">Bio singkat</label>
-                                    <textarea id="akun-bio" class="akun-bio-input" rows="3" maxlength="120" placeholder="Tulis bio singkat tentang Anda..." oninput="akunBioBerubah()"></textarea>
-                                    <div class="akun-bio-meta">
-                                        <span id="akun-bio-belum" class="akun-bio-belum" hidden>Perubahan belum disimpan</span>
-                                        <span id="akun-bio-hitung" class="akun-bio-hitung">0/120</span>
+                        <div class="akun-baris akun-dua">
+                            <label for="akun-bio" class="akun-h">Bio singkat</label>
+                            <div class="akun-isi">
+                                <textarea id="akun-bio" class="akun-bio-input" rows="3" maxlength="120" placeholder="Tulis bio singkat tentang Anda" oninput="akunBioBerubah()"></textarea>
+                                <div class="akun-bio-kaki">
+                                    <p class="akun-hitung"><span id="akun-bio-hitung">0/120</span> <span id="akun-bio-belum" class="akun-belum" hidden>Belum disimpan</span></p>
+                                    <div class="akun-aksi">
+                                        <button type="button" id="akun-bio-batal" class="akun-btn akun-btn-garis" onclick="akunBatalBio()" hidden>Batal</button>
+                                        <button type="button" id="akun-bio-simpan" class="akun-btn akun-btn-utama" onclick="akunSimpanBio()" disabled>Simpan bio</button>
                                     </div>
-                                    <div class="akun-aksi-baris">
-                                        <button type="button" id="akun-bio-batal" class="akun-btn akun-btn-sekunder" onclick="akunBatalBio()" hidden>Batal</button>
-                                        <button type="button" id="akun-bio-simpan" class="akun-btn akun-btn-utama" onclick="akunSimpanBio()" disabled>
-                                            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Simpan Bio
-                                        </button>
-                                    </div>
-                                    <p id="akun-bio-status" class="akun-status" role="status" aria-live="polite"></p>
-                                    <p class="akun-catatan">Bio tersimpan di browser dan perangkat ini saja.</p>
                                 </div>
-                            </section>
+                                <p id="akun-bio-status" class="akun-status" role="status" aria-live="polite"></p>
+                            </div>
+                        </div>
 
-                            <section class="akun-kartu" aria-labelledby="akun-h-pref">
-                                <h3 id="akun-h-pref" class="akun-h">Tampilan &amp; Preferensi</h3>
-                                <div class="akun-pref akun-pref--baris">
-                                    <div class="akun-pref-teks">
-                                        <p id="akun-gelap-label" class="akun-pref-judul">Mode gelap</p>
-                                        <p class="akun-pref-desk">Mengubah tema seluruh dashboard guru di browser ini.</p>
+                        <div class="akun-baris akun-dua">
+                            <h3 class="akun-h">Tampilan</h3>
+                            <div class="akun-isi">
+                                <div class="akun-item">
+                                    <div>
+                                        <p id="akun-gelap-label" class="akun-item-judul">Mode gelap</p>
+                                        <p class="akun-item-desk">Berlaku untuk dashboard guru di browser ini</p>
                                     </div>
                                     <button type="button" id="akun-gelap" class="akun-saklar" role="switch" aria-checked="false" aria-labelledby="akun-gelap-label" onclick="akunUbahGelap()"><span class="akun-saklar-kenop"></span></button>
                                 </div>
-                                <div class="akun-pref akun-pref--panjang">
-                                    <div class="akun-pref-teks">
-                                        <p class="akun-pref-judul">Tampilan siswa di daftar kelas</p>
-                                        <p class="akun-pref-desk">Menampilkan semua siswa dengan border, nama, dan tanpa badge standar. Hanya berlaku di akun guru ini dan tidak mengubah tampilan di akun siswa.</p>
+                                <div class="akun-item akun-item-tumpuk">
+                                    <div>
+                                        <p class="akun-item-judul">Tampilan siswa di daftar kelas</p>
+                                        <p class="akun-item-desk">Hanya di akun Anda, tidak mengubah akun siswa</p>
                                     </div>
-                                    <button type="button" class="akun-btn akun-btn-sekunder akun-pref-aksi" data-toggle-default-siswa aria-pressed="false" onclick="akunUbahTampilanSiswa()">
-                                        <i class="fa-solid fa-eye-slash" aria-hidden="true"></i> <span class="label-toggle-default-siswa">Ubah Semua Siswa Menjadi Default</span>
-                                    </button>
+                                    <button type="button" class="akun-btn akun-btn-garis" data-toggle-default-siswa aria-pressed="false" onclick="akunUbahTampilanSiswa()"><span class="label-toggle-default-siswa">Ubah Semua Siswa Menjadi Default</span></button>
                                 </div>
                                 <p id="akun-pref-status" class="akun-status" role="status" aria-live="polite"></p>
-                            </section>
+                            </div>
+                        </div>
 
-                            <section class="akun-kartu" aria-labelledby="akun-h-sesi">
-                                <h3 id="akun-h-sesi" class="akun-h">Sesi</h3>
-                                <div class="akun-pref">
-                                    <div class="akun-pref-teks">
-                                        <p class="akun-pref-judul">Keluar dari akun</p>
-                                        <p class="akun-pref-desk">Mengakhiri sesi login guru di perangkat ini.</p>
-                                    </div>
-                                    <a id="akun-keluar" class="akun-btn akun-btn-bahaya akun-pref-aksi" href="{{ url_for('logout') }}"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Keluar</a>
+                        {% if url_password %}
+                        <div class="akun-baris akun-dua">
+                            <h3 class="akun-h">Keamanan</h3>
+                            <div class="akun-isi akun-item">
+                                <div>
+                                    <p class="akun-item-judul">Password</p>
+                                    <p class="akun-item-desk">Untuk masuk ke akun guru</p>
                                 </div>
-                            </section>
+                                <a class="akun-btn akun-btn-garis" href="{{ url_password }}">Ubah password</a>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="akun-baris akun-ujung">
+                            <h3 class="akun-h">ID card digital</h3>
+                            <button type="button" class="akun-tautan" onclick="akunBukaKartu()">Lihat ID card</button>
+                        </div>
+
+                        <div class="akun-baris akun-ujung">
+                            <h3 class="akun-h">Keluar dari akun</h3>
+                            <a id="akun-keluar" class="akun-tautan akun-tautan-bahaya" href="{{ url_for('logout') }}">Keluar</a>
                         </div>
                     </div>
+
+                    <p class="akun-catatan">Foto dan bio tersimpan di browser perangkat ini saja.</p>
                 </div>
+
+                <dialog id="akun-kartu" class="akun-kartu" aria-labelledby="akun-kartu-nama" onclick="if (event.target === this) this.close()">
+                    <div class="akun-kartu-kop">SMK Banjar Asri Cimaung</div>
+                    <div class="akun-kartu-badan">
+                        <div class="akun-kartu-foto"><span id="akun-kartu-inisial" aria-hidden="true"></span><img id="akun-kartu-img" alt="" hidden></div>
+                        <p id="akun-kartu-nama" class="akun-nama">{{ username }}</p>
+                        <p class="akun-jabatan">{{ jabatan_guru }}</p>
+                        <p class="akun-user">@{{ login_username }}</p>
+                        <form method="dialog"><button class="akun-btn akun-btn-garis">Tutup</button></form>
+                    </div>
+                </dialog>
             </section>
 
             <section id="tab-about-us" class="tab-content hidden guru-about-page">
@@ -2550,113 +2565,105 @@
 
     <!-- ===== Halaman Akun Guru (tab-akun). CSS terlingkup .akun-*: Tailwind halaman ini sudah dikompilasi (kelas baru tidak tersedia). ===== -->
     <style id="gaya-guru-akun">
-        .akun-page { --a-card:#fff; --a-soft:#f8fafc; --a-bd:#e2e8f0; --a-tx:#0f172a; --a-tx2:#475569; --a-tx3:#64748b;
-                     --a-pri:#2563eb; --a-pri-soft:#eff6ff; --a-btn:#2563eb; --a-btn-h:#1d4ed8;
-                     --a-bahaya:#e11d48; --a-bahaya-soft:#fff1f2; --a-ok:#047857; --a-err:#be123c; --a-warn:#b45309; }
-        html.dark .akun-page { --a-card:#1e293b; --a-soft:#131c31; --a-bd:#334155; --a-tx:#e2e8f0; --a-tx2:#cbd5e1; --a-tx3:#94a3b8;
-                     --a-pri:#60a5fa; --a-pri-soft:rgba(59,130,246,.16); --a-btn:#2563eb; --a-btn-h:#3b82f6;
-                     --a-bahaya:#fb7185; --a-bahaya-soft:rgba(244,63,94,.14); --a-ok:#34d399; --a-err:#fb7185; --a-warn:#fbbf24; }
+        .akun-page { --a-latar:#f3f4f6; --a-kertas:#fff; --a-garis:#e5e7eb; --a-tepi:#c3c8d2; --a-tinta:#1c2331; --a-redup:#5b6575;
+                     --a-biru:#1f3f77; --a-biru-h:#17315e; --a-tautan:#1f3f77; --a-avatar:#e6e9f0; --a-merah:#a3203c; --a-ok:#047857; --a-warn:#92500a;
+                     color: var(--a-tinta); font-family: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+        html.dark .akun-page { --a-latar:#0f172a; --a-kertas:#1a2336; --a-garis:#2c374d; --a-tepi:#46536c; --a-tinta:#e8ecf4; --a-redup:#9aa6bb;
+                     --a-biru:#3561ad; --a-biru-h:#4272c4; --a-tautan:#9dbcf2; --a-avatar:#26324a; --a-merah:#ff8a9e; --a-ok:#34d399; --a-warn:#fbbf24; }
+        main:has(> #tab-akun:not(.hidden)) { background: #f3f4f6; min-height: calc(100dvh - 5rem); }
+        html.dark main:has(> #tab-akun:not(.hidden)) { background: #0f172a; }
         .akun-page [hidden] { display: none !important; }
-        .akun-wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; color: var(--a-tx); }
-        .akun-judul { margin: 0; font-size: 1.5rem; line-height: 1.25; font-weight: 800; color: var(--a-tx); }
-        .akun-sub { margin: 4px 0 0; font-size: .8125rem; color: var(--a-tx3); }
-        .akun-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
-        .akun-konten { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+        .akun-page :is(h2, h3, p) { margin: 0; }
+        .akun-page :is(button, textarea) { font-family: inherit; }
 
-        .akun-identitas, .akun-kartu { background: var(--a-card); border: 1px solid var(--a-bd); border-radius: 16px; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
-        .akun-kartu { padding: 18px 16px; container: akun / inline-size; }
-        .akun-identitas { padding: 16px; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px 14px; align-items: center; }
-        .akun-avatar { width: 72px; height: 72px; padding: 0; border: 2px solid var(--a-pri); border-radius: 16px; overflow: hidden; background: var(--a-soft); cursor: zoom-in; }
-        .akun-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .akun-id-teks { min-width: 0; }
-        .akun-nama { margin: 0; font-size: 1.0625rem; font-weight: 800; line-height: 1.3; color: var(--a-tx); overflow-wrap: anywhere; }
-        .akun-user { margin: 2px 0 0; font-size: .8125rem; color: var(--a-tx3); overflow-wrap: anywhere; }
-        .akun-peran { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 3px 10px; border-radius: 999px; font-size: .6875rem; font-weight: 700; color: var(--a-pri); background: var(--a-pri-soft); }
-        .akun-id-aksi, .akun-id-catatan { grid-column: 1 / -1; }
-        .akun-id-catatan { margin: 0; }
-        .akun-identitas .akun-status { min-height: 0; margin: 0; }
+        .akun-wrap { max-width: 880px; margin: 0 auto; }
+        .akun-sekolah { font-size: .875rem; color: var(--a-redup); }
+        .akun-judul { font-size: 1.5rem; line-height: 1.3; font-weight: 700; }
+        .akun-lembar { margin-top: 16px; background: var(--a-kertas); border: 1px solid var(--a-garis); border-radius: 8px; }
+        .akun-baris { padding: 20px 16px; }
+        .akun-baris + .akun-baris { border-top: 1px solid var(--a-garis); }
 
-        .akun-h { margin: 0 0 12px; font-size: .9375rem; font-weight: 800; color: var(--a-tx); }
-        .akun-info { margin: 0; border: 1px solid var(--a-bd); border-radius: 12px; overflow: hidden; }
-        .akun-info-baris { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: var(--a-soft); }
-        .akun-info-baris + .akun-info-baris { border-top: 1px solid var(--a-bd); }
-        .akun-info dt { font-size: .6875rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--a-tx3); }
-        .akun-info dd { margin: 0; font-size: .875rem; font-weight: 600; color: var(--a-tx); overflow-wrap: anywhere; }
-        .akun-catatan { margin: 8px 0 0; font-size: .75rem; line-height: 1.5; color: var(--a-tx3); }
-        .akun-bidang { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--a-bd); }
-        .akun-label { display: block; margin-bottom: 6px; font-size: .8125rem; font-weight: 700; color: var(--a-tx); }
-        .akun-bio-input { display: block; width: 100%; min-height: 84px; resize: vertical; padding: 10px 12px; border: 1px solid var(--a-bd); border-radius: 12px;
-                          background: var(--a-card); color: var(--a-tx); font: inherit; font-size: 16px; line-height: 1.5; }
-        .akun-bio-input:disabled { opacity: .6; cursor: not-allowed; }
-        .akun-bio-meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: .75rem; color: var(--a-tx3); }
-        .akun-bio-belum { color: var(--a-warn); font-weight: 700; }
-        .akun-bio-hitung { margin-left: auto; }
-        .akun-aksi-baris { display: flex; gap: 10px; margin-top: 12px; }
-        .akun-aksi-baris .akun-btn { flex: 1; }
-        .akun-status { min-height: 1.25rem; margin: 8px 0 0; font-size: .8125rem; font-weight: 600; line-height: 1.4; }
+        .akun-identitas { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: center; }
+        .akun-identitas > .akun-btn, .akun-identitas > .akun-status { grid-column: 1 / -1; }
+        .akun-avatar, .akun-kartu-foto { display: grid; place-items: center; overflow: hidden; background: var(--a-avatar); color: var(--a-tautan); font-weight: 700; border: 0; border-radius: 4px; padding: 0; }
+        .akun-avatar { width: 72px; height: 96px; font-size: 1.5rem; cursor: zoom-in; }
+        .akun-avatar:disabled { cursor: default; opacity: 1; }
+        :is(.akun-avatar, .akun-kartu-foto) img { width: 100%; height: 100%; object-fit: cover; }
+        .akun-id-teks { min-width: 0; overflow-wrap: anywhere; }
+        .akun-nama { font-size: 1.3125rem; line-height: 1.3; font-weight: 700; }
+        .akun-jabatan { font-size: .9375rem; line-height: 1.4; color: var(--a-redup); margin-top: 2px !important; }
+        .akun-user { font-size: .875rem; color: var(--a-redup); margin-top: 2px !important; }
+
+        .akun-dua { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+        .akun-h { font-size: 1.0625rem; line-height: 1.4; font-weight: 700; }
+        .akun-isi { min-width: 0; }
+        .akun-bio-input { display: block; width: 100%; min-height: 98px; resize: vertical; padding: 12px; border: 1px solid var(--a-tepi); border-radius: 6px; background: var(--a-kertas); color: var(--a-tinta); font-size: 1rem; line-height: 1.5; }
+        .akun-bio-input:focus { border-color: var(--a-biru); }
+        .akun-bio-kaki { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+        .akun-hitung { font-size: .875rem; color: var(--a-redup); }
+        .akun-belum { margin-left: 8px; color: var(--a-warn); font-weight: 600; }
+        .akun-aksi { display: flex; gap: 10px; width: 100%; }
+        .akun-aksi .akun-btn { flex: 1; }
+
+        .akun-item { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; }
+        .akun-isi > .akun-item + .akun-item { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--a-garis); }
+        .akun-item-judul { font-size: 1rem; line-height: 1.4; font-weight: 600; }
+        .akun-item-desk { font-size: .875rem; line-height: 1.4; color: var(--a-redup); }
+        .akun-item-tumpuk, .akun-item:has(> a.akun-btn) { flex-direction: column; align-items: stretch; }
+
+        .akun-btn { display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid transparent; border-radius: 6px; font-size: .9375rem; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; }
+        .akun-btn-garis { background: var(--a-kertas); border-color: var(--a-tepi); color: var(--a-tinta); }
+        .akun-btn-garis:hover, .akun-btn-garis.aktif { background: var(--a-avatar); }
+        .akun-btn-utama { background: var(--a-biru); color: #fff; font-weight: 700; min-width: 120px; }
+        .akun-btn-utama:not(:disabled):hover { background: var(--a-biru-h); }
+        .akun-btn-utama:disabled { opacity: .55; cursor: not-allowed; }
+
+        .akun-ujung { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+        .akun-tautan { display: inline-flex; align-items: center; justify-content: flex-end; min-height: 44px; min-width: 64px; padding: 0; border: 0; background: none; color: var(--a-tautan); font-size: 1rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
+        .akun-tautan-bahaya { color: var(--a-merah); }
+        .akun-catatan { margin-top: 16px !important; font-size: .875rem; color: var(--a-redup); }
+        .akun-status { font-size: .875rem; font-weight: 600; margin-top: 8px !important; color: var(--a-redup); }
         .akun-status.ok { color: var(--a-ok); }
-        .akun-status.err { color: var(--a-err); }
-        .akun-status:empty { min-height: 0; margin-top: 0; }
+        .akun-status.err { color: var(--a-merah); }
+        .akun-status:empty { margin: 0 !important; position: absolute; }
 
-        .akun-pref { display: flex; flex-direction: column; gap: 12px; padding: 14px 0; }
-        .akun-h + .akun-pref { padding-top: 2px; }
-        .akun-pref + .akun-pref { border-top: 1px solid var(--a-bd); }
-        .akun-pref.akun-pref--baris { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
-        .akun-pref-teks { min-width: 0; }
-        .akun-pref-judul { margin: 0; font-size: .875rem; font-weight: 700; color: var(--a-tx); }
-        .akun-pref-desk { margin: 3px 0 0; font-size: .75rem; line-height: 1.5; color: var(--a-tx3); }
-
-        .akun-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid transparent;
-                    font: inherit; font-size: .8125rem; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer;
-                    transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
-        .akun-btn[disabled] { opacity: .5; cursor: not-allowed; }
-        .akun-btn-utama { background: var(--a-btn); color: #fff; }
-        .akun-btn-utama:not([disabled]):hover { background: var(--a-btn-h); }
-        .akun-btn-sekunder { background: transparent; color: var(--a-tx2); border-color: var(--a-bd); }
-        .akun-btn-sekunder:hover { background: var(--a-soft); }
-        .akun-btn-sekunder.aktif { color: var(--a-pri); border-color: var(--a-pri); background: var(--a-pri-soft); }
-        .akun-btn-bahaya { background: transparent; color: var(--a-bahaya); border-color: var(--a-bahaya); }
-        .akun-btn-bahaya:hover { background: var(--a-bahaya-soft); }
-
-        .akun-saklar { position: relative; flex: none; width: 48px; height: 28px; padding: 0; border: 0; border-radius: 999px; background: #cbd5e1; cursor: pointer; transition: background-color .18s ease; }
-        html.dark .akun-saklar { background: #475569; }
+        .akun-saklar { position: relative; flex: none; width: 48px; height: 28px; padding: 0; border: 0; border-radius: 999px; background: var(--a-tepi); cursor: pointer; }
         .akun-saklar::after { content: ""; position: absolute; inset: -8px -4px; }
-        .akun-saklar[aria-checked="true"] { background: var(--a-btn); }
-        html.dark .akun-saklar[aria-checked="true"] { background: var(--a-btn); }
-        .akun-saklar-kenop { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(15,23,42,.3); transition: transform .18s ease; }
+        .akun-saklar[aria-checked="true"] { background: var(--a-biru); }
+        .akun-saklar-kenop { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .18s ease; }
         .akun-saklar[aria-checked="true"] .akun-saklar-kenop { transform: translateX(20px); }
 
-        .akun-page :is(button, a, textarea):focus-visible { outline: 2px solid var(--a-pri); outline-offset: 2px; }
-        .akun-bio-input:focus { border-color: var(--a-pri); }
+        .akun-kartu { width: min(320px, calc(100vw - 32px)); margin: auto; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--a-kertas); color: var(--a-tinta); text-align: center; }
+        .akun-kartu::backdrop { background: rgba(15, 23, 42, .65); }
+        .akun-kartu-kop { padding: 14px; background: #1f3f77; color: #fff; font-weight: 700; }
+        .akun-kartu-badan { padding: 20px; }
+        .akun-kartu-foto { width: 120px; height: 160px; margin: 0 auto 14px; font-size: 2.25rem; }
+        .akun-kartu form { margin: 18px 0 0; }
+        .akun-kartu .akun-btn { width: 100%; }
 
-        @media (min-width: 640px) {
-            .akun-kartu { padding: 22px 24px; }
-            .akun-info-baris { flex-direction: row; align-items: baseline; gap: 16px; }
-            .akun-info dt { width: 140px; flex: none; }
-            .akun-pref:not(.akun-pref--panjang) { flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; }
-            .akun-pref-aksi { flex: none; }
-            .akun-pref--panjang .akun-pref-aksi { align-self: flex-start; }
-            .akun-aksi-baris { justify-content: flex-end; }
-            .akun-aksi-baris .akun-btn { flex: none; min-width: 132px; }
-        }
-        /* Tombol berlabel panjang: berdampingan dengan teks hanya bila lebar KARTU cukup (breakpoint viewport menyesatkan: sidebar 256px + kolom identitas 288px menyempitkan kartu). */
-        @container akun (min-width: 640px) {
-            .akun-pref--panjang { flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; }
-            .akun-pref--panjang .akun-pref-aksi { align-self: auto; }
-        }
+        .akun-page :is(button, a, textarea):focus-visible { outline: 2px solid var(--a-tautan); outline-offset: 2px; }
+
         @media (min-width: 768px) {
             .akun-judul { font-size: 1.75rem; }
-            .akun-bio-input { font-size: .875rem; }
+            .akun-baris { padding: 24px; }
+            .akun-identitas { grid-template-columns: 84px minmax(0, 1fr) auto; gap: 20px; }
+            .akun-identitas > .akun-btn { grid-column: auto; }
+            .akun-avatar { width: 84px; height: 112px; font-size: 1.75rem; }
+            .akun-nama { font-size: 1.5rem; }
+            .akun-jabatan { font-size: 1rem; }
+            .akun-ujung { padding-top: 24px; padding-bottom: 24px; }
+            .akun-aksi { width: auto; }
+            .akun-aksi .akun-btn { flex: none; }
+            .akun-item:has(> a.akun-btn) { flex-direction: row; align-items: center; }
         }
-        @media (min-width: 1024px) {
-            .akun-grid { grid-template-columns: 288px minmax(0, 1fr); gap: 24px; }
-            .akun-identitas { position: sticky; top: 16px; grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 24px 20px; gap: 14px; }
-            .akun-avatar { width: 112px; height: 112px; }
-            .akun-id-aksi { width: 100%; }
+        /* Dua kolom dipakai bila lebar lembar cukup, bukan lebar layar (sidebar ikut memakan tempat). */
+        .akun-wrap { container: akun / inline-size; }
+        @container akun (min-width: 660px) {
+            .akun-dua { grid-template-columns: 208px minmax(0, 1fr); gap: 24px; }
+            .akun-dua > .akun-h { padding-top: 2px; }
         }
-        @media (prefers-reduced-motion: reduce) {
-            .akun-btn, .akun-saklar, .akun-saklar-kenop { transition: none; }
-        }
+        @container akun (min-width: 760px) { .akun-item-tumpuk { flex-direction: row; align-items: center; } }
+        @media (prefers-reduced-motion: reduce) { .akun-saklar-kenop { transition: none; } }
     </style>
     <script id="guru-akun">
     (function () {
@@ -2671,18 +2678,31 @@
         function status(id, pesan, jenis, otomatis) {
             var el = $(id); if (!el) return;
             clearTimeout(timers[id]);
-            el.className = 'akun-status' + (id === 'akun-foto-status' ? ' akun-id-catatan' : '') + (jenis ? ' ' + jenis : '');
+            el.className = 'akun-status' + (jenis ? ' ' + jenis : '');
             el.textContent = pesan || '';
-            if (otomatis) timers[id] = setTimeout(function () { el.textContent = ''; el.className = 'akun-status' + (id === 'akun-foto-status' ? ' akun-id-catatan' : ''); }, 4500);
+            if (otomatis) timers[id] = setTimeout(function () { el.textContent = ''; el.className = 'akun-status'; }, 4500);
         }
 
         /* ---------- Foto: tampilan mengikuti avatar yang sudah dikelola handler lama ---------- */
-        function sinkronAvatar() {
-            var src = $('dropdown-user-avatar-guru'), tgt = $('akun-avatar-img');
-            if (!src || !tgt || !src.src) return false;
-            if (tgt.src !== src.src) { tgt.src = src.src; return true; }
-            return false;
+        // Tanpa foto tersimpan tampil inisial nama, bukan foto contoh bawaan.
+        function inisial() {
+            return $('akun-nama').textContent.trim().split(/\s+/).slice(0, 2).map(function (k) { return k.charAt(0); }).join('').toUpperCase();
         }
+        function pasangFoto(img, teks, foto) {
+            if (foto) img.src = foto; else img.removeAttribute('src');
+            img.hidden = !foto; teks.hidden = !!foto; teks.textContent = inisial();
+        }
+        function sinkronAvatar() {
+            var foto = baca('guru_profile_photo').v || '', img = $('akun-avatar-img');
+            var berubah = (img.getAttribute('src') || '') !== foto;
+            pasangFoto(img, $('akun-inisial'), foto);
+            $('akun-avatar').disabled = !foto;
+            return berubah;
+        }
+        window.akunBukaKartu = function () {
+            pasangFoto($('akun-kartu-img'), $('akun-kartu-inisial'), baca('guru_profile_photo').v || '');
+            $('akun-kartu').showModal();
+        };
         window.akunGantiFoto = function () {
             var inp = $('input-ganti-foto-guru');
             if (inp) inp.click();   // input & handler lama (updateProfilePhotoGuru -> modal crop/zoom -> simpan -> event Lily)
