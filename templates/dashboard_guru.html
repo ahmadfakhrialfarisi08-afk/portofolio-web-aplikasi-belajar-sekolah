@@ -1395,27 +1395,62 @@
                 <!-- Jurusan guru: kirim jurusan_guru = 'tkj' / 'tkr' / 'tav' dari app.py. Kalau kosong, guru memilih sendiri. -->
                 {% set jurusan = jurusan_guru|default('', true)|lower %}
                 <dialog id="akun-kartu" class="akun-kartu" data-jurusan="{{ jurusan }}" aria-label="ID card digital" onclick="if (event.target === this) this.close()">
-                    <div class="akun-kartu-isi">
-                        <div id="akun-kartu-muka" class="idg" data-versi="tkj">
-                            <div class="idg-kop">
-                                <div>
-                                    <p class="idg-sekolah">SMK Banjar Asri Cimaung</p>
-                                    <p class="idg-jenis">Kartu Guru &middot; <span data-idg-jurusan></span></p>
-                                </div>
-                                <div class="idg-logo"><span id="idg-logo-teks"></span><img id="idg-logo" alt="" onload="this.hidden = false; this.previousElementSibling.hidden = true" onerror="this.hidden = true; this.previousElementSibling.hidden = false" hidden></div>
+                    <div class="akun-kartu-isi" tabindex="-1" autofocus>
+                    {# Isi tambahan kartu (SEMUA opsional; bagian yang kosong otomatis disembunyikan).
+                       Kirim dari app.py: kartu_guru = {
+                         "sosmed": {"instagram": "https://instagram.com/...", "youtube": "...", "tiktok": "...", "linkedin": "...", "github": "..."},
+                         "ekskul": {"role": "Ketua", "nama": "CYBER"},
+                         "bio": "Teks bio (kalau guru sudah mengisi bio di Akun Saya, bio itu yang dipakai)",
+                         "penghargaan": [{"judul": "Guru Inovatif Tingkat Kabupaten", "ket": "Dinas Pendidikan · 2025"}],
+                         "sertifikat": ["BNSP Jaringan Komputer", {"judul": "Cisco CCNA", "gambar": "/static/sertifikat/ccna.jpg"}]
+                       }
+                       Jinja meng-escape lewat |tojson; tautan sosmed divalidasi lagi di JS (hanya https + domain platform). #}
+                    {% set kartu = kartu_guru|default({}, true) %}
+                    <script type="application/json" id="idg-data">{{ kartu|tojson }}</script>
+
+                    <div id="akun-kartu-muka" class="idg" data-versi="tkj">
+                        <div class="idg-kop">
+                            <div>
+                                <p class="idg-sekolah">SMK Banjar Asri Cimaung</p>
+                                <p class="idg-jenis">Kartu Guru &middot; <span data-idg-jurusan></span></p>
                             </div>
-                            <div class="idg-orang">
-                                <img id="akun-kartu-img" class="idg-foto" alt="Foto profil {{ username }}">
+                            <div class="idg-logo"><span id="idg-logo-teks"></span><img id="idg-logo" alt="" onload="this.hidden = false; this.previousElementSibling.hidden = true" onerror="this.hidden = true; this.previousElementSibling.hidden = false" hidden></div>
+                        </div>
+
+                        <div class="idg-badan">
+                            <img id="akun-kartu-img" class="idg-foto" alt="Foto profil {{ username }}">
+                            <div class="idg-info">
                                 <div class="idg-id">
                                     <p class="idg-nama">{{ username }}</p>
                                     <p class="idg-user">@{{ login_username }}</p>
                                 </div>
+                                <div id="idg-sosmed" class="idg-sosmed" role="group" aria-label="Media sosial guru"></div>
+                                <dl class="idg-data">
+                                    <dt>Jabatan</dt><dd>{{ jabatan_kartu|default('Guru Produktif', true) }}</dd>
+                                    <dt>Jurusan</dt><dd class="idg-warna" data-idg-jurusan></dd>
+                                    <dt id="idg-ekskul-k" hidden>Ekskul</dt><dd id="idg-ekskul-v" hidden></dd>
+                                </dl>
                             </div>
-                            <dl class="idg-data">
-                                <dt>Jabatan</dt><dd>{{ jabatan_kartu|default('Guru Produktif', true) }}</dd>
-                                <dt>Jurusan</dt><dd class="idg-warna" data-idg-jurusan></dd>
-                            </dl>
                         </div>
+
+                        <div id="idg-bio" class="idg-bio" hidden>
+                            <h3>Tentang guru</h3>
+                            <p id="idg-bio-isi"></p>
+                        </div>
+
+                        <div id="idg-lainnya" hidden>
+                            <button type="button" id="idg-toggle" class="idg-toggle" aria-expanded="false" aria-controls="idg-drop" onclick="idgBuka(this)">
+                                <span>Penghargaan dan sertifikat <span id="idg-n" class="idg-n">0</span></span>
+                                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                            </button>
+                            <div id="idg-drop" class="idg-drop"><div>
+                                <div id="idg-kolom" class="idg-kolom">
+                                    <section id="idg-sec-prestasi"><h3>Penghargaan</h3><div id="idg-prestasi"></div></section>
+                                    <section id="idg-sec-sert"><h3>Sertifikat</h3><div id="idg-sert" class="idg-sert"></div></section>
+                                </div>
+                            </div></div>
+                        </div>
+                    </div>
                         {% if jurusan not in ['tkj', 'tkr', 'tav'] %}
                         <div class="idg-pilih" role="group" aria-label="Pilih jurusan">
                             <button type="button" data-pilih="tkj" onclick="akunPilihKartu('tkj')">TKJ</button>
@@ -2650,28 +2685,92 @@
         .akun-saklar-kenop { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .18s ease; }
         .akun-saklar[aria-checked="true"] .akun-saklar-kenop { transform: translateX(20px); }
 
-        .akun-kartu { width: min(372px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; background: transparent; overflow-y: auto; }
+        /* ===== ID card guru: kartu lebar, tema per jurusan (TKJ / TKR / TAV), media sosial, bio, penghargaan & sertifikat ===== */
+        .akun-kartu { width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; background: transparent; overflow-y: auto; overscroll-behavior: contain; }
         .akun-kartu::backdrop { background: rgba(15, 23, 42, .7); }
-        .akun-kartu-isi { display: flex; flex-direction: column; gap: 10px; }
+        .akun-kartu-isi { display: flex; flex-direction: column; gap: 10px; outline: none; }
         .akun-kartu .akun-btn { width: 100%; }
-        .idg { --kop: #15306b; --kop-teks: #fff; --garis: #7cc4f0; --muda: #e3f0fd; --warna: #15306b; background: #fff; color: #1c2331; border-radius: 14px; overflow: hidden; }
-        .idg[data-versi="tkr"] { --kop: linear-gradient(105deg, #0b4f24, #137a30); --garis: #fde725; --muda: #eaf9e6; --warna: #14662b; }
-        .idg[data-versi="tav"] { --kop: linear-gradient(105deg, #ffd43b, #fb923c); --kop-teks: #2b1a05; --garis: #c2580a; --muda: #fff5d6; --warna: #8a3b00; }
-        .idg-kop { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; height: 153px; padding: 20px; background: var(--kop); color: var(--kop-teks); border-bottom: 5px solid var(--garis); }
-        .idg-sekolah { font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
-        .idg-jenis { font-size: .8125rem; line-height: 1.45; margin-top: 3px !important; }
-        .idg-logo { flex: none; display: grid; place-items: center; width: 84px; height: 84px; font-size: .75rem; text-align: center; }
-        .idg-logo span { display: grid; place-items: center; width: 64px; height: 64px; border: 1px dashed currentColor; border-radius: 50%; }
+        .akun-kartu-isi > form { position: sticky; bottom: 0; }   /* tombol Tutup tetap terjangkau saat kartu dibuka panjang */
+
+        .idg { --kop: #12306b; --kop-teks: #fff; --garis: #7dc3f0; --warna: #12306b; --muda: #e0efff;
+               container-type: inline-size; background: #fff; color: #1c2331; border-radius: 14px; overflow: hidden; }
+        .idg[data-versi="tkr"] { --kop: linear-gradient(110deg, #0b4a1c, #16803a); --kop-teks: #fff; --garis: #facc15; --warna: #14602a; --muda: #e8f7e8; }
+        .idg[data-versi="tav"] { --kop: linear-gradient(110deg, #fde047, #fb923c); --kop-teks: #1a1a1a; --garis: #c2570c; --warna: #8a3f0a; --muda: #fff3d6; }
+
+        .idg-kop { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 28px 52px; background: var(--kop); color: var(--kop-teks); border-bottom: 5px solid var(--garis); }
+        .idg-sekolah { font-size: 1.1875rem; font-weight: 700; line-height: 1.3; }
+        .idg-jenis { font-size: .875rem; line-height: 1.45; margin-top: 3px !important; }
+        .idg-logo { flex: none; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; overflow: hidden; font-size: .75rem; text-align: center; }
+        .idg-logo span { display: grid; place-items: center; width: 100%; height: 100%; border: 1.5px dashed currentColor; border-radius: 50%; }
         .idg-logo img { width: 100%; height: 100%; object-fit: contain; }
-        .idg-orang { display: flex; gap: 16px; align-items: flex-end; padding: 0 20px; margin-top: -45px; }
-        .idg-foto { flex: none; width: 96px; height: 126px; object-fit: cover; background: var(--muda); border: 3px solid #fff; border-radius: 8px; }
-        .idg-id { min-width: 0; overflow-wrap: anywhere; }
-        .idg-nama { font-size: 1.3125rem; font-weight: 700; line-height: 1.3; }
-        .idg-user { font-size: .875rem; color: #5b6575; }
-        .idg-data { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 7px 12px; margin: 0; padding: 18px 20px 22px; font-size: .875rem; }
+
+        .idg-badan { display: flex; gap: 26px; padding: 0 28px 20px; }
+        .idg-foto { flex: none; width: 104px; height: 124px; margin-top: -36px; object-fit: cover; background: var(--muda); border: 4px solid #fff; border-radius: 10px; }
+        .idg-info { flex: 1; min-width: 0; padding-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "id soc" "rows rows"; column-gap: 16px; align-items: start; }
+        .idg-id { grid-area: id; min-width: 0; overflow-wrap: anywhere; }
+        .idg-nama { font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
+        .idg-user { font-size: .875rem; color: #5b6575; margin-top: 2px !important; }
+        .idg-data { grid-area: rows; display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 6px 16px; margin: 12px 0 0; font-size: .9375rem; }
         .idg-data dt { color: #5b6575; }
-        .idg-data dd { margin: 0; font-weight: 600; }
+        .idg-data dd { margin: 0; font-weight: 700; }
         .idg-data dd.idg-warna { color: var(--warna); }
+        .idg-chip { display: inline-block; padding: 1px 11px; border-radius: 99px; background: var(--muda); color: var(--warna); font-weight: 800; letter-spacing: .04em; }
+
+        .idg-sosmed { grid-area: soc; display: flex; gap: 8px; justify-content: flex-end; padding-top: 2px; }
+        .idg-soc { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--muda); color: var(--warna); font-size: 1.0625rem; text-decoration: none; transition: transform .2s, background .2s, color .2s; }
+        .idg-soc:hover, .idg-soc:focus-visible { background: var(--warna); color: #fff; transform: translateY(-2px); }
+        @media (hover: hover) {
+            .idg-soc::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; font-size: .75rem; line-height: 1.3; padding: 4px 8px; border-radius: 6px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 5; }
+            .idg-soc:last-child::after { left: auto; right: 0; transform: none; }
+            .idg-soc:hover::after, .idg-soc:focus-visible::after { opacity: 1; }
+        }
+
+        .idg-bio { margin: 0 28px 20px; padding: 12px 16px; background: #f8fafc; border-left: 4px solid var(--garis); border-radius: 6px; }
+        .idg-bio h3 { font-size: .9375rem; font-weight: 700; color: #5b6575; margin: 0 0 4px !important; }
+        .idg-bio p { font-size: .9375rem; line-height: 1.55; color: #334155; overflow-wrap: anywhere; }
+
+        .idg-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 14px 28px; border: 0; border-top: 1px solid #e2e8f0; background: #fff; font: inherit; font-size: .9375rem; font-weight: 700; color: var(--warna); text-align: left; cursor: pointer; }
+        .idg-toggle:hover { background: #f8fafc; }
+        .idg-n { margin-left: 8px; padding: 2px 9px; border-radius: 99px; background: var(--muda); font-size: .75rem; }
+        .idg-toggle i { transition: transform .3s; }
+        .idg-toggle[aria-expanded="true"] i { transform: rotate(180deg); }
+        .idg-drop { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+        .idg-drop.buka { grid-template-rows: 1fr; }
+        .idg-drop > div { overflow: hidden; visibility: hidden; transition: visibility 0s .35s; }
+        .idg-drop.buka > div { visibility: visible; transition-delay: 0s; }
+        .idg-kolom { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 4px 28px 24px; }
+        .idg-kolom.satu { grid-template-columns: 1fr; }
+        .idg-kolom h3 { font-size: .9375rem; font-weight: 700; color: #5b6575; margin: 0 0 10px !important; }
+        .idg-prestasi { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef2f6; font-size: .9375rem; line-height: 1.4; }
+        .idg-prestasi:last-child { border-bottom: 0; }
+        .idg-prestasi > i { flex: none; margin-top: 3px; color: var(--warna); }
+        .idg-prestasi small { display: block; margin-top: 1px; color: #5b6575; font-size: .8125rem; }
+        .idg-sert { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .idg-kolom.satu .idg-sert { grid-template-columns: repeat(3, 1fr); }
+        .idg-sert-item { border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; background: #fff; }
+        .idg-sert-gbr { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--muda); color: var(--warna); font-size: 1.5rem; }
+        .idg-sert-gbr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .idg-sert-item span { display: block; padding: 6px 8px; font-size: .8125rem; font-weight: 600; line-height: 1.3; }
+
+        @container (max-width: 520px) {
+            .idg-kop { padding: 16px 16px 44px; }
+            .idg-sekolah { font-size: 1rem; }
+            .idg-jenis { font-size: .8125rem; }
+            .idg-logo { width: 52px; height: 52px; }
+            .idg-badan { gap: 14px; padding: 0 16px 16px; }
+            .idg-foto { width: 84px; height: 104px; margin-top: -30px; }
+            .idg-info { grid-template-columns: minmax(0, 1fr); grid-template-areas: "id" "rows" "soc"; }
+            .idg-nama { font-size: 1.1875rem; }
+            .idg-data { grid-template-columns: 62px minmax(0, 1fr); gap: 4px 10px; font-size: .8125rem; }
+            .idg-sosmed { justify-content: flex-start; margin-top: 12px; }
+            .idg-soc:last-child::after { left: 50%; right: auto; transform: translateX(-50%); }
+            .idg-bio { margin: 0 16px 16px; }
+            .idg-toggle { padding: 13px 16px; }
+            .idg-kolom { grid-template-columns: 1fr; padding: 4px 16px 20px; }
+            .idg-kolom.satu .idg-sert { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (prefers-reduced-motion: reduce) { .idg-drop, .idg-drop > div, .idg-toggle i, .idg-soc { transition: none; } }
+
         .idg-pilih { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--a-kertas); border-radius: 8px; }
         .idg-pilih button { min-height: 40px; border: 0; border-radius: 6px; background: transparent; color: var(--a-tinta); font-weight: 700; cursor: pointer; }
         .idg-pilih button[aria-pressed="true"] { background: var(--a-biru); color: #fff; }
@@ -2732,6 +2831,7 @@
             $('akun-kartu-img').src = fotoGuru();
             var dari = $('akun-kartu').getAttribute('data-jurusan'), simpan = baca(kunciJurusan()).v;
             pasangVersi(VERSI[dari] ? dari : (VERSI[simpan] ? simpan : 'tkj'));
+            idgRender();
             $('akun-kartu').showModal();
         };
         // Tiga versi kartu; logo resmi tiap jurusan tertanam langsung (tidak perlu upload file).
@@ -2753,6 +2853,84 @@
             pasangVersi(v);
             try { localStorage.setItem(kunciJurusan(), v); } catch (e) { /* pilihan tetap tampil walau tidak tersimpan */ }
         };
+        /* ---------- Isi tambahan kartu: media sosial, ekskul, bio, penghargaan, sertifikat ---------- */
+        var IDG_PLATFORM = {
+            instagram: { label: 'Instagram', host: 'instagram.com', ikon: 'fa-instagram' },
+            youtube:   { label: 'YouTube',   host: 'youtube.com',   ikon: 'fa-youtube' },
+            tiktok:    { label: 'TikTok',    host: 'tiktok.com',    ikon: 'fa-tiktok' },
+            linkedin:  { label: 'LinkedIn',  host: 'linkedin.com',  ikon: 'fa-linkedin-in' },
+            github:    { label: 'GitHub',    host: 'github.com',    ikon: 'fa-github' }
+        };
+        function idgData() {
+            try { var d = JSON.parse(($('idg-data') || {}).textContent || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; }
+        }
+        function idgEsc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; });
+        }
+        // Hanya https dan domain yang cocok dengan platformnya (menolak javascript:, data:, dan domain tiruan).
+        function idgUrlAman(kunci, url) {
+            try {
+                var u = new URL(url), h = IDG_PLATFORM[kunci].host;
+                if (u.protocol !== 'https:') return null;
+                if (u.hostname !== h && u.hostname.slice(-(h.length + 1)) !== '.' + h) return null;
+                return u.href;
+            } catch (e) { return null; }
+        }
+        function idgUrlGambar(url) {
+            try { var u = new URL(url, location.href); return (u.protocol === 'https:' || u.origin === location.origin) ? u.href : null; } catch (e) { return null; }
+        }
+        function idgTutup() {
+            $('idg-toggle').setAttribute('aria-expanded', 'false');
+            $('idg-drop').classList.remove('buka');
+        }
+        window.idgBuka = function (btn) {
+            var buka = btn.getAttribute('aria-expanded') !== 'true';
+            btn.setAttribute('aria-expanded', buka ? 'true' : 'false');
+            $('idg-drop').classList.toggle('buka', buka);
+        };
+        function idgRender() {
+            var d = idgData(), s = d.sosmed || {}, html = '';
+
+            Object.keys(IDG_PLATFORM).forEach(function (k) {
+                if (!s[k]) return;
+                var href = idgUrlAman(k, s[k]); if (!href) return;
+                var tip = IDG_PLATFORM[k].label + ' \u00b7 ' + href.replace(/^https:\/\/(www\.)?[^\/]+\/?/, '');
+                html += '<a class="idg-soc" href="' + idgEsc(href) + '" target="_blank" rel="noopener noreferrer" aria-label="Buka ' + IDG_PLATFORM[k].label + ' (tab baru)" data-tip="' + idgEsc(tip) + '"><i class="fa-brands ' + IDG_PLATFORM[k].ikon + '" aria-hidden="true"></i></a>';
+            });
+            $('idg-sosmed').innerHTML = html;
+            $('idg-sosmed').hidden = !html;
+
+            var e = d.ekskul, adaEkskul = !!(e && e.nama);
+            $('idg-ekskul-k').hidden = !adaEkskul;
+            $('idg-ekskul-v').hidden = !adaEkskul;
+            if (adaEkskul) $('idg-ekskul-v').innerHTML = (e.role ? idgEsc(e.role) + ' ' : '') + '<span class="idg-chip">' + idgEsc(e.nama) + '</span>';
+
+            // Bio: yang ditulis guru di Akun Saya (guru_bio) menang atas bio dari server.
+            var b = baca(KEY_BIO).v;
+            b = (b && b.trim()) || (typeof d.bio === 'string' ? d.bio.trim() : '');
+            $('idg-bio').hidden = !b;
+            $('idg-bio-isi').textContent = b;
+
+            var p = (Array.isArray(d.penghargaan) ? d.penghargaan : []).filter(function (x) { return x && x.judul; });
+            $('idg-prestasi').innerHTML = p.map(function (x) {
+                return '<div class="idg-prestasi"><i class="fa-solid fa-trophy" aria-hidden="true"></i><div>' + idgEsc(x.judul) + (x.ket ? '<small>' + idgEsc(x.ket) + '</small>' : '') + '</div></div>';
+            }).join('');
+            $('idg-sec-prestasi').hidden = !p.length;
+
+            var c = (Array.isArray(d.sertifikat) ? d.sertifikat : []).map(function (x) { return typeof x === 'string' ? { judul: x } : x; }).filter(function (x) { return x && x.judul; });
+            $('idg-sert').innerHTML = c.map(function (x) {
+                var g = x.gambar ? idgUrlGambar(x.gambar) : null;
+                return '<div class="idg-sert-item"><div class="idg-sert-gbr"><i class="fa-solid fa-award" aria-hidden="true"></i>' + (g ? '<img src="' + idgEsc(g) + '" alt="" loading="lazy">' : '') + '</div><span>' + idgEsc(x.judul) + '</span></div>';
+            }).join('');
+            Array.prototype.forEach.call($('idg-sert').querySelectorAll('img'), function (im) { im.addEventListener('error', function () { im.remove(); }); });
+            $('idg-sec-sert').hidden = !c.length;
+
+            $('idg-kolom').classList.toggle('satu', !p.length || !c.length);
+            $('idg-n').textContent = p.length + c.length;
+            $('idg-lainnya').hidden = !(p.length + c.length);
+            idgTutup();   // setiap kartu dibuka, daftar penghargaan mulai dalam keadaan tertutup
+        }
+
         window.akunGantiFoto = function () {
             var inp = $('input-ganti-foto-guru');
             if (inp) inp.click();   // input & handler lama (updateProfilePhotoGuru -> modal crop/zoom -> simpan -> event Lily)
