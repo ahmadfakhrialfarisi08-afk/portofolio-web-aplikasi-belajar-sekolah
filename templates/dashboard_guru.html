@@ -719,6 +719,57 @@
         }
         @media (max-width: 767px) { #tab-scorus-ai .scorus-head .lily { width: 50px; } }
     </style>
+<style id="sembunyi-scrollbar">
+/* Scrollbar sidebar dan isi halaman disembunyikan; tetap bisa digulir (mouse, trackpad, sentuh, keyboard) */
+html, body, #main-scroll-container, #sidebar-utama, #sidebar-utama * { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, #main-scroll-container::-webkit-scrollbar,
+#sidebar-utama::-webkit-scrollbar, #sidebar-utama *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+</style>
+<style id="toast-foto-css">
+.toast-wrap{position:fixed;z-index:99999;pointer-events:none;top:calc(env(safe-area-inset-top,0px) + 92px);right:16px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.toast{pointer-events:auto;cursor:pointer;position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:340px;max-width:calc(100vw - 20px);padding:14px 22px 17px 14px;border-radius:18px;background:#fff;color:#14281c;border:1px solid #bbf7d0;box-shadow:0 16px 36px rgba(15,60,30,.22),0 0 0 5px rgba(34,197,94,.14);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;animation:toast-in .35s cubic-bezier(.2,.9,.3,1.15) both;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.toast.hide{animation:toast-out .2s ease forwards}
+.toast-avatar{position:relative;flex:none;width:56px;height:56px;border-radius:50%;background:#e6f1fb;color:#0c447c;border:3px solid #16a34a;display:grid;place-items:center;font-size:20px;font-weight:600}
+.toast-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.toast-badge{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#16a34a;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;border:2px solid #fff}
+.toast-text{min-width:0}
+.toast-title{font-size:16px;font-weight:600;line-height:1.3;margin:0}
+.toast-sub{font-size:13px;line-height:1.35;margin:3px 0 0;color:#4b6355}
+.toast-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#16a34a;transform-origin:left;animation:toast-bar linear forwards}
+.toast.error{background:#fff;color:#3a1212;border-color:#fecaca;box-shadow:0 16px 36px rgba(90,20,20,.22),0 0 0 5px rgba(239,68,68,.14)}
+.toast.error .toast-avatar{border-color:#dc2626}
+.toast.error .toast-badge{background:#dc2626}
+.toast.error .toast-sub{color:#7a4b4b}
+.toast.error .toast-bar{background:#dc2626}
+
+html.dark .toast{background:#162033;color:#ffffff;border-color:rgba(52,211,153,.42);box-shadow:0 16px 36px rgba(0,0,0,.55),0 0 0 5px rgba(52,211,153,.16)}
+html.dark .toast-avatar{background:#1e293b;color:#e8ecf4;border-color:#34d399}
+html.dark .toast-badge{background:#34d399;color:#052e1c;border-color:#162033}
+html.dark .toast-sub{color:#ffffff}
+html.dark .toast-bar{background:#34d399}
+html.dark .toast.error{background:#2a1620;color:#fee2e2;border-color:rgba(248,113,113,.45);box-shadow:0 16px 36px rgba(0,0,0,.55),0 0 0 5px rgba(248,113,113,.16)}
+html.dark .toast.error .toast-avatar{border-color:#f87171}
+html.dark .toast.error .toast-badge{background:#f87171;color:#3a0d0d;border-color:#2a1620}
+html.dark .toast.error .toast-sub{color:#ffffff}
+html.dark .toast.error .toast-bar{background:#f87171}
+
+@keyframes toast-in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes toast-out{to{opacity:0;transform:translateX(28px)}}
+@keyframes toast-bar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+@media (max-width:767px){
+.toast-wrap{left:10px;right:10px;align-items:stretch}
+.toast{width:auto;max-width:none;gap:12px;padding:11px 18px 14px 11px;border-radius:16px;animation-name:toast-in-m}
+.toast.hide{animation-name:toast-out-m}
+.toast-avatar{width:46px;height:46px;font-size:17px}
+.toast-badge{width:19px;height:19px;font-size:11px}
+.toast-title{font-size:14.5px}
+.toast-sub{font-size:12px}
+@keyframes toast-in-m{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+@keyframes toast-out-m{to{opacity:0;transform:translateY(-24px)}}
+}
+@media (prefers-reduced-motion:reduce){.toast,.toast.hide{animation-duration:.01s}}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 flex h-screen overflow-hidden" data-login-username="{{ login_username }}" data-nama-guru-login="{{ username }}">
     <!-- Island status koneksi (online/offline/antrian) -- dimuat paling awal -->
@@ -1318,8 +1369,8 @@
                 {% set jabatan_guru = jabatan|default('Guru Produktif TKR / TKJ / TAV', true) %}
                 <div class="akun-wrap">
                     <header class="akun-kepala">
-                        <p class="akun-sekolah">SMK Banjar Asri Cimaung &middot; Portal Guru</p>
                         <h2 id="akun-judul" class="akun-judul">Akun Saya</h2>
+                        <p class="akun-sekolah">Atur foto, bio, dan keamanan akunmu</p>
                     </header>
 
                     <div class="akun-lembar">
@@ -1442,6 +1493,8 @@
                          "sosmed": {"instagram": "https://instagram.com/...", "youtube": "...", "tiktok": "...", "linkedin": "...", "github": "..."},
                          "ekskul": {"role": "Ketua", "nama": "CYBER", "ket": "Mempelajari bahasa pemrograman dan skill"},
                          "bio": "Teks bio (kalau guru sudah mengisi bio di Akun Saya, bio itu yang dipakai)",
+                         "mengajar": ["XI TKJ 1", "XI TKJ 2", "XII TKJ 1"],
+                         "sejak": 2019,
                          "penghargaan": [{"judul": "Guru Inovatif Tingkat Kabupaten", "ket": "Dinas Pendidikan · 2025"}],
                          "sertifikat": ["BNSP Jaringan Komputer", {"judul": "Cisco CCNA", "gambar": "/static/sertifikat/ccna.jpg"}]
                        }
@@ -1454,13 +1507,13 @@
                         <div class="idg-kop">
                             <div>
                                 <p class="idg-sekolah">SMK Banjar Asri Cimaung</p>
-                                <p class="idg-jenis">Kartu Guru &middot; <span data-idg-jurusan></span></p>
+                                <p class="idg-jenis">Kartu Guru &middot; <span data-idg-ta></span></p>
                             </div>
                             <div class="idg-logo"><span id="idg-logo-teks"></span><img id="idg-logo" alt="" onload="this.hidden = false; this.previousElementSibling.hidden = true" onerror="this.hidden = true; this.previousElementSibling.hidden = false" hidden></div>
                         </div>
 
                         <div class="idg-badan">
-                            <img id="akun-kartu-img" class="idg-foto" alt="Foto profil {{ username }}">
+                            <div class="idg-fc"><img id="akun-kartu-img" class="idg-foto" alt="Foto profil {{ username }}"><p id="idg-sejak" class="idg-sejak" hidden></p></div>
                             <div class="idg-info">
                                 <div class="idg-id">
                                     <p class="idg-nama">{{ username }}</p>
@@ -1469,9 +1522,10 @@
                                 </div>
                                 <div id="idg-sosmed" class="idg-sosmed" role="group" aria-label="Media sosial guru"></div>
                                 <dl class="idg-data">
-                                    <dt>Jabatan</dt><dd>{{ jabatan_kartu|default('Guru Produktif', true) }}</dd>
-                                    <dt>Jurusan</dt><dd class="idg-warna" data-idg-jurusan></dd>
-                                    <dt id="idg-ekskul-k" hidden>Ekskul</dt><dd id="idg-ekskul-v" hidden></dd>
+                                    <div><dt>Jabatan</dt><dd>{{ jabatan_kartu|default('Guru Produktif', true) }}</dd></div>
+                                    <div><dt id="idg-ekskul-k" hidden>Ekskul</dt><dd id="idg-ekskul-v" hidden></dd></div>
+                                    <div><dt>Jurusan</dt><dd class="idg-warna" data-idg-jurusan></dd></div>
+                                    <div hidden><dt id="idg-mengajar-k">Mengajar</dt><dd id="idg-mengajar-v"></dd></div>
                                 </dl>
                             </div>
                         </div>
@@ -1483,7 +1537,7 @@
 
                         <div id="idg-lainnya">
                             <button type="button" id="idg-toggle" class="idg-toggle" aria-expanded="false" aria-controls="idg-drop" onclick="idgBuka(this)">
-                                <span>Prestasi &amp; Sertifikat<span id="idg-n" class="idg-n">0</span></span>
+                                <span>Lihat semua prestasi &amp; sertifikat<span id="idg-n" class="idg-n">0</span></span>
                                 <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                             </button>
                             <div id="idg-drop" class="idg-drop"><div>
@@ -1496,7 +1550,7 @@
                     </div>
                     <div id="idg-belakang" class="idg" data-versi="tkj" aria-hidden="true">
                         <div class="idg-b-kop">
-                            <div><p class="idg-b-sekolah">SMK Banjar Asri Cimaung</p><p>Kartu Guru &middot; <span class="idg-b-jurusan"></span></p></div>
+                            <div><p class="idg-b-sekolah">SMK Banjar Asri Cimaung</p><p>Kartu Guru &middot; <span class="idg-b-ta"></span></p></div>
                             <img id="idg-belakang-logo" alt="">
                         </div>
                         <div class="idg-b-isi">
@@ -2707,8 +2761,8 @@
         .akun-page { --a-latar:#f3f4f6; --a-kertas:#fff; --a-garis:#e5e7eb; --a-tepi:#c3c8d2; --a-tinta:#1c2331; --a-redup:#5b6575;
                      --a-biru:#1f3f77; --a-biru-h:#17315e; --a-tautan:#1f3f77; --a-avatar:#e6e9f0; --a-merah:#a3203c; --a-ok:#047857; --a-warn:#92500a;
                      color: var(--a-tinta); font-family: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif; }
-        html.dark .akun-page { --a-latar:#0f172a; --a-kertas:#1a2336; --a-garis:#2c374d; --a-tepi:#46536c; --a-tinta:#e8ecf4; --a-redup:#9aa6bb;
-                     --a-biru:#3561ad; --a-biru-h:#4272c4; --a-tautan:#9dbcf2; --a-avatar:#26324a; --a-merah:#ff8a9e; --a-ok:#34d399; --a-warn:#fbbf24; }
+        html.dark .akun-page { --a-latar:#0f172a; --a-kertas:#1a2336; --a-garis:#2c374d; --a-tepi:#46536c; --a-tinta:#ffffff; --a-redup:#ffffff;
+                     --a-biru:#3561ad; --a-biru-h:#4272c4; --a-tautan:#ffffff; --a-avatar:#26324a; --a-merah:#ff8a9e; --a-ok:#34d399; --a-warn:#fbbf24; }
         main:has(> #tab-akun:not(.hidden)) { padding: 0; background: #fff; }
         #tab-akun:not(.hidden) { margin: 0; }
         html.dark main:has(> #tab-akun:not(.hidden)) { background: #1a2336; }
@@ -2717,8 +2771,8 @@
         .akun-page :is(button, textarea) { font-family: inherit; }
 
         .akun-wrap { width: 100%; }
-        .akun-kepala { padding: 20px 16px 16px; background: var(--a-latar); border-bottom: 1px solid var(--a-garis); }
-        .akun-sekolah { font-size: .875rem; color: var(--a-redup); }
+        .akun-kepala { padding: 20px 16px 16px; background: var(--a-kertas); border-bottom: 1px solid var(--a-garis); }
+        .akun-sekolah { font-size: .9375rem; line-height: 1.4; color: var(--a-redup); margin-top: 4px; }
         .akun-judul { font-size: 1.5rem; line-height: 1.3; font-weight: 700; }
         .akun-lembar { background: var(--a-kertas); border-bottom: 1px solid var(--a-garis); }
         .akun-baris { padding: 20px 16px; }
@@ -2802,33 +2856,46 @@
         .idg[data-versi="tkr"] { --kop: linear-gradient(110deg, #0b4a1c, #16803a); --kop-teks: #fff; --garis: #facc15; --warna: #14602a; --muda: #e8f7e8; }
         .idg[data-versi="tav"] { --kop: linear-gradient(110deg, #fde047, #fb923c); --kop-teks: #1a1a1a; --garis: #c2570c; --warna: #8a3f0a; --muda: #fff3d6; }
 
-        .idg-kop { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 28px 52px; background: var(--kop); color: var(--kop-teks); border-bottom: 5px solid var(--garis); }
-        .idg-sekolah { font-size: 1.1875rem; font-weight: 700; line-height: 1.3; }
-        .idg-jenis { font-size: .875rem; line-height: 1.45; margin-top: 3px !important; }
-        .idg-logo { flex: none; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; overflow: hidden; font-size: .75rem; text-align: center; }
+        .idg-kop { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 18px 28px; background: var(--kop); color: var(--kop-teks); border-bottom: 5px solid var(--garis); }
+        .idg-sekolah { font-size: 1.25rem; font-weight: 800; line-height: 1.3; }
+        .idg-jenis { font-size: .8125rem; line-height: 1.45; margin-top: 3px !important; }
+        .idg-logo { flex: none; display: grid; place-items: center; width: 64px; height: 64px; font-size: .75rem; text-align: center; }
         .idg-logo span { display: grid; place-items: center; width: 100%; height: 100%; border: 1.5px dashed currentColor; border-radius: 50%; }
         .idg-logo img { width: 100%; height: 100%; object-fit: contain; }
 
-        .idg-badan { display: flex; gap: 26px; padding: 0 28px 20px; }
-        .idg-foto { flex: none; width: 104px; height: 124px; margin-top: -36px; object-fit: cover; background: var(--muda); border: 4px solid #fff; border-radius: 10px; }
-        .idg-info { flex: 1; min-width: 0; padding-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "id soc" "rows rows"; column-gap: 16px; align-items: start; }
-        .idg-id { grid-area: id; min-width: 0; overflow-wrap: anywhere; }
+        .idg-badan { position: relative; flex: 1; display: flex; align-items: stretch; gap: 24px; padding: 26px 28px 22px; }
+        .idg-foto { flex: none; width: 104px; height: 124px; margin-top: 0; object-fit: cover; background: var(--muda); border: 2px solid var(--muda); border-radius: 10px; }
+        .idg-info { flex: 1; min-width: 0; padding-top: 0; align-content: space-between; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "id soc" "rows rows"; column-gap: 16px; align-items: start; }
+        .idg-id { grid-area: id; min-width: 0; overflow-wrap: anywhere; padding-right: 56px; }
         .idg-nama { font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
         .idg-user { font-size: .875rem; color: #5b6575; margin-top: 2px !important; }
         /* Title guru: chip sertifikat di bawah nama, maksimal 3, sisanya +N membuka dropdown Prestasi & Sertifikat. */
         .idg-title { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
         .idg-title[hidden] { display: none; }
         .idg-title-chip { display: inline-block; max-width: 100%; padding: 2px 11px; border: 1px solid var(--garis); border-radius: 99px; background: var(--muda); color: var(--warna); font: inherit; font-size: .8125rem; font-weight: 800; letter-spacing: .03em; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        button.idg-title-chip { cursor: pointer; background: #fff; }
-        button.idg-title-chip:hover, button.idg-title-chip:focus-visible { background: var(--warna); color: #fff; outline: none; }
-        .idg-data { grid-area: rows; display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 6px 16px; margin: 12px 0 0; font-size: .9375rem; }
-        .idg-data dt { color: #5b6575; }
-        .idg-data dd { margin: 0; font-weight: 700; }
+        .idg-title-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 11px 2px 8px; border-color: #e6b800; background: #fff3c4; color: #713f12; letter-spacing: .03em; }
+        .idg-title-chip i { font-size: .75rem; color: #b7791f; }
+        span.idg-title-chip { gap: 6px; padding: 2px 13px 2px 5px; background: #fffaf0; border-color: #e3c35a; color: #713f12; box-shadow: 0 1px 3px rgba(150, 105, 10, .2); }
+        span.idg-title-chip.is-mikrotik { background: #fff; border-color: #d8404f; color: #8f1420; box-shadow: 0 1px 3px rgba(200, 16, 46, .22); }
+        .idg-medali { flex: none; display: block; }
+        button.idg-title-chip { cursor: pointer; background: #fff; border-style: dashed; border-color: var(--garis); color: var(--warna); letter-spacing: 0; }
+        button.idg-title-chip:hover, button.idg-title-chip:focus-visible { background: var(--muda); outline: none; }
+        .idg-data { grid-area: rows; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; margin: 20px 0 0; padding-top: 24px; border-top: 1px solid #e2e8f0; }
+        .idg-data > div { min-width: 0; }
+        .idg-data > div[hidden] { display: none; }
+        .idg-data dt { color: #5b6575; font-size: .8125rem; margin-bottom: 4px; }
+        .idg-data dd { margin: 0; font-size: 1rem; font-weight: 700; }
         .idg-data dd.idg-warna { color: var(--warna); }
+        .idg-kls { display: inline-block; margin: 0 4px 4px 0; padding: 1px 10px; border-radius: 99px; background: var(--muda); color: var(--warna); font-size: .8125rem; font-weight: 700; }
+        .idg-fc { flex: none; width: 132px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+        .idg-fc .idg-foto { width: 132px; height: 176px; flex: none; box-sizing: border-box; }
+        .idg-sejak { flex: none; box-sizing: border-box; width: 100%; margin: 0; padding: 10px 8px 11px; border-radius: 12px; background: var(--muda); font-size: .875rem; line-height: 1.4; color: #5b6575; }
+        .idg-sejak b { display: block; margin-bottom: 2px; font-size: 1rem; font-weight: 700; color: var(--warna); }
+        .idg-data .idg-ket { display: none; }
         .idg-ket { display: block; margin-top: 4px; font-size: .8125rem; font-weight: 400; line-height: 1.4; color: #5b6575; }
         .idg-chip { display: inline-block; padding: 1px 11px; border-radius: 99px; background: var(--muda); color: var(--warna); font-weight: 800; letter-spacing: .04em; }
 
-        .idg-sosmed { grid-area: soc; display: flex; gap: 8px; justify-content: flex-end; padding-top: 2px; }
+        .idg-sosmed { position: absolute; top: 14px; right: 18px; display: flex; gap: 8px; justify-content: flex-end; }
         .idg-soc { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--muda); color: var(--warna); font-size: 1.0625rem; text-decoration: none; transition: transform .2s, background .2s, color .2s; }
         .idg-soc:hover, .idg-soc:focus-visible { background: var(--warna); color: #fff; transform: translateY(-2px); }
         /* Warna khas tiap platform. Selector ganda (.idg-soc.is-x) supaya menang atas warna jurusan. */
@@ -2847,13 +2914,14 @@
             .idg-soc:hover::after, .idg-soc:focus-visible::after { opacity: 1; }
         }
 
-        .idg-bio { margin: 0 28px 20px; padding: 12px 16px; background: #f8fafc; border-left: 4px solid var(--garis); border-radius: 6px; }
+        .idg-bio { display: none !important; margin: 0 28px 20px; padding: 12px 16px; background: #f8fafc; border-left: 4px solid var(--garis); border-radius: 6px; }
         .idg-bio h3 { font-size: .9375rem; font-weight: 700; color: #5b6575; margin: 0 0 4px !important; }
         .idg-bio p { font-size: .9375rem; line-height: 1.55; color: #334155; overflow-wrap: anywhere; }
 
-        .idg-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 14px 28px; border: 0; border-top: 1px solid #e2e8f0; background: #fff; font: inherit; font-size: .9375rem; font-weight: 700; color: var(--warna); text-align: left; cursor: pointer; }
-        .idg-toggle:hover { background: #f8fafc; }
-        .idg-n { margin-left: 8px; padding: 2px 9px; border-radius: 99px; background: var(--muda); font-size: .75rem; }
+        .idg-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 12px 28px; border: 0; border-top: 2px solid var(--garis); background: var(--muda); font: inherit; font-size: .9375rem; font-weight: 700; color: var(--warna); text-align: left; cursor: pointer; }   /* pembatas disamakan dengan .idg-b-kaki (sisi belakang): garis 2px + latar tipis */
+        .idg-toggle:hover, .idg-toggle:focus-visible { filter: brightness(.97); outline: none; }
+        .idg-toggle[aria-expanded="true"] { border-bottom: 2px solid var(--garis); }
+        .idg-n { margin-left: 8px; padding: 2px 9px; border-radius: 99px; background: #fff; font-size: .75rem; }
         .idg-toggle i { transition: transform .3s; }
         .idg-toggle[aria-expanded="true"] i { transform: rotate(180deg); }
         .idg-drop { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
@@ -2874,19 +2942,22 @@
         .idg-sert-item > span { display: block; padding: 6px 8px; font-size: .8125rem; font-weight: 600; line-height: 1.3; }
 
         @container (max-width: 520px) {
-            .idg-kop { padding: 16px 16px 44px; }
+            .idg-kop { padding: 14px 16px; }
             .idg-sekolah { font-size: 1rem; }
             .idg-jenis { font-size: .8125rem; }
-            .idg-logo { width: 72px; height: 72px; }
-            .idg-badan { gap: 14px; padding: 0 16px 16px; }
-            .idg-foto { width: 84px; height: 104px; margin-top: -30px; }
+            .idg-logo { width: 48px; height: 48px; }
+            .idg-badan { gap: 14px; padding: 16px; }
+            .idg-fc { width: 84px; }
+            .idg-fc .idg-foto { width: 84px; height: 104px; margin-top: 0; }
+            .idg-foto { width: 84px; height: 104px; margin-top: 0; }
             .idg-info { grid-template-columns: minmax(0, 1fr); grid-template-areas: "id" "rows" "soc"; }
             .idg-nama { font-size: 1.1875rem; }
-            .idg-data { grid-template-columns: 62px minmax(0, 1fr); gap: 4px 10px; font-size: .8125rem; }
-            .idg-sosmed { justify-content: flex-start; margin-top: 12px; }
+            .idg-data { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+            .idg-sosmed { position: static; justify-content: flex-start; margin-top: 12px; }
+            .idg-id { padding-right: 0; }
             .idg-soc:last-child::after { left: 50%; right: auto; transform: translateX(-50%); }
             .idg-bio { margin: 0 16px 16px; }
-            .idg-toggle { padding: 13px 16px; }
+            .idg-toggle { padding: 10px 16px; }
             .idg-kolom { grid-template-columns: 1fr; padding: 4px 16px 20px; }
         }
         @media (prefers-reduced-motion: reduce) { .idg-drop, .idg-drop > div, .idg-toggle i, .idg-soc { transition: none; } }
@@ -2986,9 +3057,11 @@
         function bacaJson(t) { try { var d = JSON.parse(t || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } }
         function idgData() {
             var d = bacaJson(($('idg-data') || {}).textContent), lokal = bacaJson(baca(kunciIsi()).v);
-            ['sosmed', 'penghargaan', 'sertifikat'].forEach(function (k) { if (lokal[k]) d[k] = lokal[k]; });
+            ['sosmed', 'penghargaan', 'sertifikat', 'mengajar', 'sejak'].forEach(function (k) { if (lokal[k]) d[k] = lokal[k]; });
             return d;
         }
+        // Tahun ajaran berjalan: Juli sampai Desember = tahun ini/tahun depan; Januari sampai Juni = tahun lalu/tahun ini.
+        window.idgTA = function () { var n = new Date(), y = n.getFullYear(), a = n.getMonth() >= 6 ? y : y - 1; return 'TA ' + a + '/' + (a + 1); };
         function idgEsc(s) {
             return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; });
         }
@@ -3016,6 +3089,22 @@
         };
         function idgRender() {
             var d = idgData(), s = d.sosmed || {}, html = '';
+            document.querySelectorAll('[data-idg-ta]').forEach(function (el) { el.textContent = window.idgTA(); });
+
+            // Sejak (tahun pertama mengajar) di bawah foto; disembunyikan kalau belum ada datanya.
+            var SEJAK_BAWAAN = 2019;   /* cadangan sementara, dipakai kalau kartu_guru belum mengirim "sejak"; ganti null kalau hanya boleh dari data guru */
+            var th = parseInt(d.sejak == null ? SEJAK_BAWAAN : d.sejak, 10), now = new Date().getFullYear(), sj = $('idg-sejak');
+            if (th >= 1970 && th <= now) {
+                var lama = now - th;
+                sj.innerHTML = '<b>Sejak ' + th + '</b>' + (lama >= 1 ? 'Mengabdi ' + lama + ' tahun' : 'Tahun pertama');
+                sj.hidden = false;
+            } else { sj.hidden = true; sj.textContent = ''; }
+
+            // Kelas yang diajar (daftar teks, mis. "XI TKJ 1"); barisnya disembunyikan kalau kosong.
+            var MENGAJAR_BAWAAN = ['XI TKJ 1', 'XI TKJ 2', 'XII TKJ 1'];   /* cadangan sementara, dipakai kalau kartu_guru belum mengirim "mengajar"; ganti [] kalau hanya boleh dari data guru */
+            var kls = (Array.isArray(d.mengajar) ? d.mengajar : MENGAJAR_BAWAAN).map(function (x) { return typeof x === 'string' ? x : (x && x.nama); }).filter(Boolean);
+            $('idg-mengajar-v').innerHTML = kls.map(function (k) { return '<span class="idg-kls">' + idgEsc(k) + '</span>'; }).join('');
+            $('idg-mengajar-k').parentNode.hidden = !kls.length;
 
             Object.keys(IDG_PLATFORM).forEach(function (k) {
                 if (!s[k]) return;
@@ -3031,6 +3120,7 @@
             var e = d.ekskul || EKSKUL_BAWAAN, adaEkskul = !!(e && e.nama);
             $('idg-ekskul-k').hidden = !adaEkskul;
             $('idg-ekskul-v').hidden = !adaEkskul;
+            $('idg-ekskul-k').parentNode.hidden = !adaEkskul;
             if (adaEkskul) $('idg-ekskul-v').innerHTML = (e.role ? idgEsc(e.role) + ' ' : '') + '<span class="idg-chip">' + idgEsc(e.nama) + '</span>' + (e.ket ? '<small class="idg-ket">' + idgEsc(e.ket) + '</small>' : '');
 
             // Bio: yang ditulis guru di Akun Saya (guru_bio) menang atas bio dari server.
@@ -3044,16 +3134,25 @@
                 return '<div class="idg-prestasi"><i aria-hidden="true">🏆</i><div>' + idgEsc(x.judul) + (x.ket ? '<small>' + idgEsc(x.ket) + '</small>' : '') + '</div></div>';
             }).join('') || '<p class="idg-kosong">Belum ada penghargaan.</p>';
 
-            var c = (Array.isArray(d.sertifikat) ? d.sertifikat : []).map(function (x) { return typeof x === 'string' ? { judul: x } : x; }).filter(function (x) { return x && x.judul; });
+            /* Cadangan (sementara, seperti EKSKUL_BAWAAN): dipakai hanya kalau kartu_guru belum mengirim kunci "sertifikat" sama sekali. Ganti jadi [] kalau sertifikat hanya boleh dari data guru. */
+            var SERTIFIKAT_BAWAAN = ['MTCNA', 'MTCNE', 'MTCWE', 'MTCRE', 'MTCTCE'];
+            var c = (Array.isArray(d.sertifikat) ? d.sertifikat : SERTIFIKAT_BAWAAN).map(function (x) { return typeof x === 'string' ? { judul: x } : x; }).filter(function (x) { return x && x.judul; });
             $('idg-sert').innerHTML = c.map(function (x) {
                 var g = x.gambar ? idgUrlGambar(x.gambar) : null;
                 return '<div class="idg-sert-item"><div class="idg-sert-gbr"><span aria-hidden="true">📜</span>' + (g ? '<img src="' + idgEsc(g) + '" alt="" loading="lazy">' : '') + '</div><span>' + idgEsc(x.judul) + '</span></div>';
             }).join('') || '<p class="idg-kosong">Belum ada sertifikat.</p>';
             Array.prototype.forEach.call($('idg-sert').querySelectorAll('img'), function (im) { im.addEventListener('error', function () { im.remove(); }); });
+            // Medali + pita di depan judul. Sertifikat MikroTik (MTC...) merah-putih seperti identitas MikroTik; sertifikat lain emas.
+            function idgMedali(mt) {
+                var r1 = mt ? '#c8102e' : '#c0392b', r2 = mt ? '#9e0c24' : '#a52f23', rim = mt ? '#c8102e' : '#b98a10', face = mt ? '#ffffff' : '#f2c94c', ring = mt ? '#f3b8bf' : '#fff3b8', star = mt ? '#c8102e' : '#9a6a08';
+                return '<svg class="idg-medali" width="22" height="24" viewBox="0 0 24 26" aria-hidden="true"><path d="M6 14 L3.5 24 L8.5 21.5 L12 25 L12 15 Z" fill="' + r1 + '"/><path d="M18 14 L20.5 24 L15.5 21.5 L12 25 L12 15 Z" fill="' + r2 + '"/>'
+                    + (mt ? '<path d="M6.6 17 L5.2 21.6 M17.4 17 L18.8 21.6" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>' : '')
+                    + '<circle cx="12" cy="10" r="8.5" fill="' + face + '" stroke="' + rim + '" stroke-width="' + (mt ? 2 : 1) + '"/><circle cx="12" cy="10" r="5.6" fill="none" stroke="' + ring + '" stroke-width="1.2"/><path d="M12 6.4l1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z" fill="' + star + '"/></svg>';
+            }
             // Title: judul sertifikat tampil sebagai chip di bawah nama (maks. 3); sisanya jadi +N yang membuka dropdown.
             var T = $('idg-title'), MAKS = 3;
-            T.innerHTML = c.slice(0, MAKS).map(function (x) { return '<span class="idg-title-chip" role="listitem" title="' + idgEsc(x.judul) + '">' + idgEsc(x.judul) + '</span>'; }).join('')
-                + (c.length > MAKS ? '<button type="button" class="idg-title-chip" role="listitem" data-idg-lebih aria-label="Lihat ' + (c.length - MAKS) + ' sertifikat lainnya">+' + (c.length - MAKS) + '</button>' : '');
+            T.innerHTML = c.slice(0, MAKS).map(function (x) { var mt = /^MTC/i.test(String(x.judul || '')); return '<span class="idg-title-chip' + (mt ? ' is-mikrotik' : '') + '" role="listitem" title="' + idgEsc(x.judul) + '">' + idgMedali(mt) + idgEsc(x.judul) + '</span>'; }).join('')
+                + (c.length > MAKS ? '<button type="button" class="idg-title-chip" role="listitem" data-idg-lebih aria-label="Lihat ' + (c.length - MAKS) + ' sertifikat lainnya">+' + (c.length - MAKS) + ' lagi</button>' : '');
             T.hidden = !c.length;
             var lebih = T.querySelector('[data-idg-lebih]');
             if (lebih) lebih.addEventListener('click', function () {
@@ -3787,6 +3886,9 @@
         #modal-expanded-foto-guru.hidden { display: none; }
         #gz-panggung { width: min(88vw, 68vh, 480px); aspect-ratio: 1; overflow: hidden; border-radius: 16px; touch-action: none; cursor: zoom-in; user-select: none; }
         #gz-panggung.gz-geser { cursor: grab; }
+        #modal-expanded-foto-guru.gz-potret #gz-panggung { width: min(82vw, calc(64vh * .75), 420px); aspect-ratio: 3 / 4; }
+        #akun-kartu-img { cursor: zoom-in; }
+        #akun-kartu-img:focus-visible { outline: 3px solid var(--warna, #12306b); outline-offset: 2px; }
         #expanded-foto-guru-img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; transform-origin: center; }
         .gz-bilah { display: flex; align-items: center; gap: 8px; }
         .gz-tombol, .gz-persen { height: 44px; min-width: 44px; border: 0; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; font: inherit; cursor: pointer; }
@@ -3802,8 +3904,8 @@
         var MIN = 1, MAKS = 4, skala = 1, x = 0, y = 0, jari = new Map(), gerak = false, asal = null;
 
         function gambar() {
-            var batas = panggung.clientWidth * (skala - 1) / 2;
-            x = Math.max(-batas, Math.min(batas, x)); y = Math.max(-batas, Math.min(batas, y));
+            var bx = panggung.clientWidth * (skala - 1) / 2, by = panggung.clientHeight * (skala - 1) / 2;
+            x = Math.max(-bx, Math.min(bx, x)); y = Math.max(-by, Math.min(by, y));
             img.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + skala + ')';
             modal.querySelector('[data-gz="reset"]').textContent = Math.round(skala * 100) + '%';
             modal.querySelector('[data-gz="kecil"]').disabled = skala <= MIN;
@@ -3818,21 +3920,40 @@
             x = px - (px - x) * baru / skala; y = py - (py - y) * baru / skala;
             skala = baru; gambar();
         }
-        window.openExpandedPhotoGuru = function (e) {
-            if (e) e.stopPropagation();
-            var sumber = $('dropdown-user-avatar-guru');
-            if (!sumber) return;
+        function tampilkan(sumber, potret) {
+            if (!sumber || !sumber.src) return;
+            var dlg = $('akun-kartu');
+            (dlg && dlg.open ? dlg : document.body).appendChild(modal);   // dialog modal membuat semua di luarnya tidak aktif, jadi penampil ikut masuk ke dalam dialog
+            modal.classList.toggle('gz-potret', !!potret);
             img.src = sumber.src;
             var dd = $('profile-dropdown-guru'); if (dd) dd.classList.add('hidden');
             jari.clear(); asal = document.activeElement;
             modal.classList.remove('hidden');
             skala = 1; x = y = 0; gambar();
             modal.querySelector('.gz-tutup').focus();
+        }
+        window.openExpandedPhotoGuru = function (e) {
+            if (e) e.stopPropagation();
+            tampilkan($('dropdown-user-avatar-guru'), false);
         };
         window.closeExpandedPhotoGuru = function () {
             modal.classList.add('hidden'); jari.clear();
+            if (modal.parentNode !== document.body) document.body.appendChild(modal);
             if (asal && asal.focus) asal.focus();
         };
+        // Foto di ID card: ketuk / klik untuk memperbesar. Seretan (memutar kartu) tidak dihitung sebagai klik.
+        (function () {
+            var wad = $('idg-putar'), foto = $('akun-kartu-img'), dlg = $('akun-kartu'), dn = null;
+            if (!wad || !foto) return;
+            foto.tabIndex = 0; foto.setAttribute('role', 'button'); foto.setAttribute('aria-label', 'Perbesar foto profil');
+            wad.addEventListener('pointerdown', function (e) { dn = { x: e.clientX, y: e.clientY }; }, true);
+            wad.addEventListener('click', function (e) {   // pointer capture kartu mengalihkan klik ke wadah, jadi sasarannya dicek lewat posisi
+                if (!dn || Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 8) return;
+                if (document.elementFromPoint(e.clientX, e.clientY) === foto) tampilkan(foto, true);
+            });
+            foto.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tampilkan(foto, true); } });
+            if (dlg) dlg.addEventListener('cancel', function (e) { if (!modal.classList.contains('hidden')) e.preventDefault(); });   // Esc menutup zoom dulu, bukan kartunya
+        })();
         window.guruMenuKeluar = function (e) {
             var asli = $('akun-keluar');
             if (!asli) return;                       // tanpa tombol asli: tautan logout berjalan normal
@@ -3851,7 +3972,11 @@
             else if (a === 'kecil') zoom(skala - .5);
             else zoom(1);
         });
-        panggung.addEventListener('wheel', function (e) { e.preventDefault(); zoom(skala * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); }, { passive: false });
+        panggung.addEventListener('wheel', function (e) {
+            e.preventDefault();
+            var d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;   // roda mouse (per klik) dan touchpad (halus) sama-sama enak
+            zoom(skala * Math.exp(-d * (e.ctrlKey ? .012 : .0018)), e.clientX, e.clientY);
+        }, { passive: false });
         panggung.addEventListener('dblclick', function (e) { zoom(skala > 1 ? 1 : 2.5, e.clientX, e.clientY); });
         panggung.addEventListener('pointerdown', function (e) { panggung.setPointerCapture(e.pointerId); jari.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
         panggung.addEventListener('pointermove', function (e) {
@@ -3865,7 +3990,7 @@
         ['pointerup', 'pointercancel'].forEach(function (n) { panggung.addEventListener(n, function (e) { jari.delete(e.pointerId); }); });
         document.addEventListener('keydown', function (e) {
             if (modal.classList.contains('hidden')) return;
-            if (e.key === 'Escape') closeExpandedPhotoGuru();
+            if (e.key === 'Escape') { e.preventDefault(); closeExpandedPhotoGuru(); }
             else if (e.key === '+' || e.key === '=') zoom(skala + .5);
             else if (e.key === '-') zoom(skala - .5);
         });
@@ -3894,6 +4019,7 @@
         #idg-3d > .idg-sisi-a { top: calc(var(--tz, 0px) * -1); transform: rotateX(90deg); }
         #idg-3d > .idg-sisi-b { bottom: calc(var(--tz, 0px) * -1); transform: rotateX(90deg); }
         #idg-3d.terkunci > .idg-sisi { display: none; }
+        #idg-3d > .idg-sisi { display: none !important; }   /* strip tepi 4 sisi berbentuk persegi, jadi mengintip putih di sudut kartu yang membulat; disembunyikan */
         #idg-3d > #akun-kartu-muka { display: flex; flex-direction: column; transform: translateZ(var(--tz, 0px)); }
         #akun-kartu-muka > #idg-lainnya { margin-top: auto; }
         #idg-3d.terkunci > #idg-belakang { display: none; }
@@ -6332,6 +6458,7 @@ var qrcode = function() {
             if (srcSek || logo) $('idg-b-tandaair').src = srcSek || logo;
             var j = muka.querySelector('[data-idg-jurusan]');
             belakang.querySelectorAll('.idg-b-jurusan').forEach(function (el) { el.textContent = j ? j.textContent : ''; });
+            belakang.querySelectorAll('.idg-b-ta').forEach(function (el) { el.textContent = window.idgTA(); });
             var bio = $('idg-bio').hidden ? '' : $('idg-bio-isi').textContent.trim();
             $('idg-b-bio').textContent = bio || 'Belum ada bio.';
             var ek = $('idg-ekskul-v'), bk = $('idg-b-ekskul-k'), bv = $('idg-b-ekskul-v');
@@ -6394,7 +6521,7 @@ var qrcode = function() {
         /* ---------- Putar sendiri: berhenti stabil di tiap sisi, lalu lanjut searah ---------- */
         var DIAM_DEPAN = 3500, DIAM_BELAKANG = 6000;
         var tombolAuto = $('idg-tombol-otomatis'), jam = null, diArah = false;
-        var otomatis = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var otomatis = false;   // default mati: kartu hanya berputar kalau pengguna yang memutar (tombol atau seret)
         function jadwalkan(jeda) {
             clearTimeout(jam);
             tombolAuto.hidden = terbuka();
@@ -6415,7 +6542,7 @@ var qrcode = function() {
         tombol.addEventListener('click', function () { otomatis = false; jadwalkan(); });   // pilihan manual: kartu tetap di sisi itu
         tombolAuto.addEventListener('click', function () { otomatis = !otomatis; jadwalkan(300); });
         new MutationObserver(function () { jadwalkan(); }).observe(toggle, { attributes: true, attributeFilter: ['aria-expanded'] });
-        new MutationObserver(function () { diArah = false; if (dialog.open) otomatis = !KURANG.matches; jadwalkan(); }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+        new MutationObserver(function () { diArah = false; if (dialog.open) otomatis = false; jadwalkan(); }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
         /* ---------- Ketebalan kartu sungguhan ---------- */
         var RASIO_TEBAL = 0.76 / 85.6;                          // tebal kartu CR80 asli / lebarnya
         ['k', 'r', 'a', 'b'].forEach(function (k) {
@@ -6449,5 +6576,92 @@ var qrcode = function() {
         atur(); sinkronBelakang();
     })();
     </script>
+<div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+<script id="toast-foto-js">
+function showToast(o) {
+  o = o || {};
+  var type = o.type || 'success', duration = o.duration || 2400;
+  var wrap = document.getElementById('toastWrap');
+  if (!wrap) return;
+  var el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+
+  var avatar = document.createElement('span');
+  avatar.className = 'toast-avatar';
+  var huruf = o.initial || '\u2022';
+  if (o.photo) {
+    var img = document.createElement('img');
+    img.alt = '';
+    img.onerror = function () { img.remove(); avatar.insertBefore(document.createTextNode(huruf), avatar.firstChild); };
+    img.src = o.photo;
+    avatar.appendChild(img);
+  } else {
+    avatar.appendChild(document.createTextNode(huruf));
+  }
+  var badge = document.createElement('span');
+  badge.className = 'toast-badge';
+  badge.textContent = type === 'error' ? '!' : '\u2713';
+  avatar.appendChild(badge);
+
+  var text = document.createElement('div');
+  text.className = 'toast-text';
+  var t = document.createElement('p');
+  t.className = 'toast-title';
+  t.textContent = o.title || '';
+  text.appendChild(t);
+  if (o.message) {
+    var m = document.createElement('p');
+    m.className = 'toast-sub';
+    m.textContent = o.message;
+    text.appendChild(m);
+  }
+
+  var bar = document.createElement('span');
+  bar.className = 'toast-bar';
+  bar.style.animationDuration = duration + 'ms';
+
+  el.appendChild(avatar); el.appendChild(text); el.appendChild(bar);
+
+  var closed = false;
+  function close() {
+    if (closed) return; closed = true;
+    el.classList.add('hide');
+    el.addEventListener('animationend', function () { el.remove(); }, { once: true });
+  }
+  el.addEventListener('click', close);
+  var startY = null;
+  el.addEventListener('touchstart', function (e) { startY = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchmove', function (e) {
+    if (startY !== null && startY - e.touches[0].clientY > 24) { close(); startY = null; }
+  }, { passive: true });
+
+  wrap.appendChild(el);
+  setTimeout(close, duration);
+}
+
+/* Pengganti alert() khusus notifikasi foto profil.
+   Pesan lain tetap memakai alert bawaan. */
+(function () {
+  var alertAsli = window.alert.bind(window);
+  window.alert = function (pesan) {
+    var teks = String(pesan == null ? '' : pesan);
+    if (/foto profil/i.test(teks)) {
+      var av = document.getElementById('dropdown-user-avatar-guru');
+      var gagal = /gagal|error|tidak (bisa|dapat)/i.test(teks);
+      showToast({
+        type: gagal ? 'error' : 'success',
+        title: gagal ? 'Foto profil gagal disimpan' : 'Foto profil diperbarui',
+        message: gagal ? 'Coba lagi beberapa saat' : 'Perubahan sudah tersimpan',
+        photo: gagal ? '' : (av ? av.src : ''),
+        initial: 'G',
+        duration: gagal ? 3600 : 2400
+      });
+      return;
+    }
+    return alertAsli(pesan);
+  };
+})();
+</script>
 </body>
 </html>
