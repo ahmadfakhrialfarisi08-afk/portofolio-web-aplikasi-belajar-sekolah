@@ -870,7 +870,7 @@
                 </div>
 
                 <!-- Identitas guru khusus tampilan HP: avatar + nama + jabatan, gantiin search bar -->
-                <div class="guru-mobile-only-flex items-center gap-2.5 min-w-0">
+                <div class="guru-mobile-only-flex items-center gap-2.5 min-w-0 cursor-pointer" role="button" tabindex="0" aria-label="Buka menu profil" onclick="toggleProfileDropdownGuru(event)">
                     <img id="header-user-avatar-guru-mobile" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=120" class="w-10 h-10 rounded-full object-cover border-2 border-white/60 shadow-sm flex-shrink-0" alt="Avatar Guru">
                     <div class="min-w-0">
                         <h4 class="text-sm font-bold text-white leading-snug truncate">{{ username }} <span aria-hidden="true">👋</span></h4>
@@ -1380,7 +1380,10 @@
 
                         <div class="akun-baris akun-ujung">
                             <h3 class="akun-h">ID card digital</h3>
-                            <button type="button" class="akun-tautan" onclick="akunBukaKartu()">Lihat ID card</button>
+                            <div class="akun-isi-tombol">
+                                <button type="button" class="akun-tautan" onclick="akunEditKartu()">Edit isi kartu</button>
+                                <button type="button" class="akun-tautan" onclick="akunBukaKartu()">Lihat ID card</button>
+                            </div>
                         </div>
 
                         <div class="akun-baris akun-ujung">
@@ -1389,7 +1392,45 @@
                         </div>
                     </div>
 
-                    <p class="akun-catatan">Foto dan bio tersimpan di browser perangkat ini saja.</p>
+                    <p class="akun-catatan">Foto, bio, media sosial, prestasi, dan sertifikat tersimpan di browser perangkat ini saja.</p>
+
+                    <dialog id="akun-isi" class="akun-editor" aria-label="Edit isi kartu">
+                        <div class="akun-isi-tab" role="tablist">
+                            <button type="button" role="tab" id="tab-isi-prestasi" aria-controls="panel-isi-prestasi" onclick="akunTabIsi('prestasi')">Prestasi</button>
+                            <button type="button" role="tab" id="tab-isi-sosmed" aria-controls="panel-isi-sosmed" onclick="akunTabIsi('sosmed')">Media sosial</button>
+                        </div>
+                        <div id="panel-isi-prestasi" role="tabpanel" aria-labelledby="tab-isi-prestasi">
+                        <form class="akun-isi-bagian" data-jenis="penghargaan" novalidate onsubmit="event.preventDefault(); akunIsiSimpan(this);">
+                            <h4>Prestasi</h4>
+                            <ul class="akun-isi-daftar" data-daftar="penghargaan"></ul>
+                            <label class="akun-isi-label" for="isi-prestasi-judul">Judul prestasi</label>
+                            <input id="isi-prestasi-judul" class="akun-isi-input" type="text" maxlength="80">
+                            <label class="akun-isi-label" for="isi-prestasi-ket">Penyelenggara dan tahun (opsional)</label>
+                            <input id="isi-prestasi-ket" class="akun-isi-input" type="text" maxlength="60">
+                            <p class="akun-status" role="status" aria-live="polite"></p>
+                            <div class="akun-isi-aksi"><button type="submit" class="akun-btn akun-btn-utama">Tambah prestasi</button></div>
+                        </form>
+                        <form class="akun-isi-bagian" data-jenis="sertifikat" novalidate onsubmit="event.preventDefault(); akunIsiSimpan(this);">
+                            <h4>Sertifikat</h4>
+                            <ul class="akun-isi-daftar" data-daftar="sertifikat"></ul>
+                            <label class="akun-isi-label" for="isi-sert-judul">Nama sertifikat</label>
+                            <input id="isi-sert-judul" class="akun-isi-input" type="text" maxlength="60">
+                            <label class="akun-isi-label" for="isi-sert-foto">Foto sertifikat</label>
+                            <input id="isi-sert-foto" class="akun-isi-input" type="file" accept="image/*">
+                            <p class="akun-status" role="status" aria-live="polite"></p>
+                            <div class="akun-isi-aksi"><button type="submit" class="akun-btn akun-btn-utama">Tambah sertifikat</button></div>
+                        </form>
+                        </div>
+                        <div id="panel-isi-sosmed" role="tabpanel" aria-labelledby="tab-isi-sosmed" hidden>
+                        <form class="akun-isi-bagian" data-jenis="sosmed" novalidate onsubmit="event.preventDefault(); akunIsiSimpan(this);">
+                            <h4>Link media sosial</h4>
+                            <div id="akun-isi-link"></div>
+                            <p class="akun-status" role="status" aria-live="polite"></p>
+                            <div class="akun-isi-aksi"><button type="submit" class="akun-btn akun-btn-utama">Simpan media sosial</button></div>
+                        </form>
+                        </div>
+                        <div class="akun-isi-aksi"><button type="button" class="akun-btn akun-btn-garis" onclick="this.closest('dialog').close()">Tutup</button></div>
+                    </dialog>
                 </div>
 
                 <!-- Jurusan guru: kirim jurusan_guru = 'tkj' / 'tkr' / 'tav' dari app.py. Kalau kosong, guru memilih sendiri. -->
@@ -1399,7 +1440,7 @@
                     {# Isi tambahan kartu (SEMUA opsional; bagian yang kosong otomatis disembunyikan).
                        Kirim dari app.py: kartu_guru = {
                          "sosmed": {"instagram": "https://instagram.com/...", "youtube": "...", "tiktok": "...", "linkedin": "...", "github": "..."},
-                         "ekskul": {"role": "Ketua", "nama": "CYBER"},
+                         "ekskul": {"role": "Ketua", "nama": "CYBER", "ket": "Mempelajari bahasa pemrograman dan skill"},
                          "bio": "Teks bio (kalau guru sudah mengisi bio di Akun Saya, bio itu yang dipakai)",
                          "penghargaan": [{"judul": "Guru Inovatif Tingkat Kabupaten", "ket": "Dinas Pendidikan · 2025"}],
                          "sertifikat": ["BNSP Jaringan Komputer", {"judul": "Cisco CCNA", "gambar": "/static/sertifikat/ccna.jpg"}]
@@ -1408,6 +1449,7 @@
                     {% set kartu = kartu_guru|default({}, true) %}
                     <script type="application/json" id="idg-data">{{ kartu|tojson }}</script>
 
+                    <div id="idg-putar"><div id="idg-3d">
                     <div id="akun-kartu-muka" class="idg" data-versi="tkj">
                         <div class="idg-kop">
                             <div>
@@ -1423,6 +1465,7 @@
                                 <div class="idg-id">
                                     <p class="idg-nama">{{ username }}</p>
                                     <p class="idg-user">@{{ login_username }}</p>
+                                    <div id="idg-title" class="idg-title" role="list" aria-label="Title dan sertifikat guru" hidden></div>
                                 </div>
                                 <div id="idg-sosmed" class="idg-sosmed" role="group" aria-label="Media sosial guru"></div>
                                 <dl class="idg-data">
@@ -1438,9 +1481,9 @@
                             <p id="idg-bio-isi"></p>
                         </div>
 
-                        <div id="idg-lainnya" hidden>
+                        <div id="idg-lainnya">
                             <button type="button" id="idg-toggle" class="idg-toggle" aria-expanded="false" aria-controls="idg-drop" onclick="idgBuka(this)">
-                                <span>Penghargaan dan sertifikat <span id="idg-n" class="idg-n">0</span></span>
+                                <span>Prestasi &amp; Sertifikat<span id="idg-n" class="idg-n">0</span></span>
                                 <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                             </button>
                             <div id="idg-drop" class="idg-drop"><div>
@@ -1451,6 +1494,30 @@
                             </div></div>
                         </div>
                     </div>
+                    <div id="idg-belakang" class="idg" data-versi="tkj" aria-hidden="true">
+                        <div class="idg-b-kop">
+                            <div><p class="idg-b-sekolah">SMK Banjar Asri Cimaung</p><p>Kartu Guru &middot; <span class="idg-b-jurusan"></span></p></div>
+                            <img id="idg-belakang-logo" alt="">
+                        </div>
+                        <div class="idg-b-isi">
+                            <img id="idg-b-tandaair" alt="" aria-hidden="true">
+                            <div id="idg-qr-kolom" hidden>
+                                <div class="idg-qr"><div id="idg-qr" role="img"></div><img id="idg-qr-logo" alt=""></div>
+                                <p class="idg-qr-teks">Pindai untuk membuka<br><b id="idg-qr-nama"></b></p>
+                                <div id="idg-qr-pilih" role="group" aria-label="Pilih isi QR"></div>
+                            </div>
+                            <div class="idg-b-info">
+                                <p class="idg-b-nama">{{ username }}</p>
+                                <p class="idg-b-user">@{{ login_username }}</p>
+                                <dl><dt>Jabatan</dt><dd>{{ jabatan_kartu|default('Guru Produktif', true) }}</dd><dt>Jurusan</dt><dd class="idg-b-jurusan"></dd><dt id="idg-b-ekskul-k" hidden>Ekskul</dt><dd id="idg-b-ekskul-v" hidden></dd></dl>
+                                <div class="idg-b-bioblok"><h3>Tentang guru</h3><p id="idg-b-bio"></p></div>
+                            </div>
+                        </div>
+                        <div class="idg-b-kaki"><span>Kartu identitas digital guru</span><span>SMK Banjar Asri Cimaung</span></div>
+                    </div>
+                    </div></div>
+                    <button type="button" id="idg-tombol-putar" class="akun-btn akun-btn-garis"><i class="fa-solid fa-rotate" aria-hidden="true"></i> <span id="idg-teks-putar">Lihat belakang</span></button>
+                    <button type="button" id="idg-tombol-otomatis" class="akun-btn akun-btn-garis">Jeda putaran otomatis</button>
                         {% if jurusan not in ['tkj', 'tkr', 'tav'] %}
                         <div class="idg-pilih" role="group" aria-label="Pilih jurusan">
                             <button type="button" data-pilih="tkj" onclick="akunPilihKartu('tkj')">TKJ</button>
@@ -2182,12 +2249,15 @@
             </div>
         </div>
     </div>
-    <div id="modal-expanded-foto-guru" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[70] flex items-center justify-center p-4 hidden" onclick="closeExpandedPhotoGuru()">
-        <div class="relative max-w-sm w-full" onclick="event.stopPropagation()">
-            <button onclick="closeExpandedPhotoGuru()" class="absolute -top-10 right-0 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-all">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <img id="expanded-foto-guru-img" src="" class="w-full aspect-square object-cover rounded-2xl shadow-2xl border-4 border-white/10" alt="Foto Profil Guru (Diperbesar)">
+    <div id="modal-expanded-foto-guru" class="hidden" role="dialog" aria-modal="true" aria-label="Foto profil">
+        <button type="button" class="gz-tombol gz-tutup" data-gz="tutup" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+        <div id="gz-panggung">
+            <img id="expanded-foto-guru-img" src="" alt="Foto Profil Guru (Diperbesar)" draggable="false">
+        </div>
+        <div class="gz-bilah">
+            <button type="button" class="gz-tombol" data-gz="kecil" aria-label="Perkecil"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+            <button type="button" class="gz-persen" data-gz="reset" title="Kembalikan ke 100%">100%</button>
+            <button type="button" class="gz-tombol" data-gz="besar" aria-label="Perbesar"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
         </div>
     </div>
 
@@ -2401,14 +2471,31 @@
          dari tombol "Profil" di navigasi bawah). Fungsi JS-nya (toggle,
          simpan bio, ganti foto) tetap sama persis, cuma posisinya diatur
          responsive lewat class "guru-profile-dropdown-panel" di <style> atas. -->
-    <div id="profile-dropdown-guru" class="guru-profile-dropdown-panel hidden z-50 space-y-3">
+    <div id="profile-dropdown-guru" class="guru-profile-dropdown-panel hidden z-50">
+        <div class="gm-identitas">
+            <button type="button" class="gm-foto" onclick="openExpandedPhotoGuru(event)" aria-label="Perbesar foto profil">
+                <img id="dropdown-user-avatar-guru" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=120" alt="Foto profil">
+            </button>
+            <div class="gm-teks">
+                <p class="gm-nama">{{ username }}</p>
+                <p class="gm-handle">@{{ user_login|default('guru', true) }}</p>
+            </div>
+        </div>
+        <button type="button" class="gm-item" onclick="guruBukaProfilMobile(event)">
+            <i class="fa-regular fa-user" aria-hidden="true"></i> Akun saya
+        </button>
+        <a class="gm-item gm-keluar" href="{{ url_for('logout') }}" onclick="guruMenuKeluar(event)">
+            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Keluar
+        </a>
+        <!-- Kontrol lama disembunyikan, tidak dihapus: dashboard_guru.js dan halaman Akun masih memakai ID-nya. -->
+        <div hidden>
             <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                 <span class="text-xs font-bold text-slate-800">Pengaturan Profil</span>
                 <button onclick="toggleProfileDropdownGuru(event)" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xs"></i></button>
             </div>
             <div class="flex flex-col items-center justify-center space-y-2">
                 <div class="relative w-20 h-20 rounded-xl overflow-hidden border-2 border-blue-500 shadow-md cursor-pointer group" onclick="openExpandedPhotoGuru(event)" title="Klik untuk memperbesar foto">
-                    <img id="dropdown-user-avatar-guru" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=120" class="w-full h-full object-cover transition-transform group-hover:scale-105" alt="Current Avatar Guru">
+                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=120" class="w-full h-full object-cover transition-transform group-hover:scale-105" alt="Current Avatar Guru">
                     <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                         <i class="fa-solid fa-magnifying-glass-plus text-white text-xs"></i>
                     </div>
@@ -2435,6 +2522,7 @@
                 <button type="button" onclick="guruBukaAkun()" class="w-full py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-user-gear text-[10px]"></i> Buka Halaman Akun
                 </button>
+            </div>
             </div>
     </div>
 
@@ -2687,6 +2775,23 @@
 
         /* ===== ID card guru: kartu lebar, tema per jurusan (TKJ / TKR / TAV), media sosial, bio, penghargaan & sertifikat ===== */
         .akun-kartu { width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; background: transparent; overflow-y: auto; overscroll-behavior: contain; }
+        .akun-isi-tombol { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 20px; }
+        .akun-isi-tab { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--a-garis); }
+        .akun-isi-tab button { min-height: 44px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--a-redup); font: inherit; font-weight: 700; cursor: pointer; }
+        .akun-isi-tab button[aria-selected="true"] { border-bottom-color: var(--a-biru); color: var(--a-tinta); }
+        .akun-isi-bagian { padding-top: 16px; }
+        .akun-isi-bagian + .akun-isi-bagian { margin-top: 20px; border-top: 1px solid var(--a-garis); }
+        .akun-isi-bagian h4 { font-weight: 700; }
+        .akun-isi-daftar img { flex: none; width: 56px; height: 42px; object-fit: cover; border-radius: 4px; }
+        .akun-isi-daftar li > div { flex: 1; }
+        .akun-editor { box-sizing: border-box; width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 20px; border: 1px solid var(--a-garis); border-radius: 12px; background: var(--a-kertas); color: var(--a-tinta); overflow-y: auto; }
+        .akun-editor::backdrop { background: rgba(15, 23, 42, .7); }
+        .akun-isi-label { display: block; margin: 12px 0 4px; font-size: .875rem; font-weight: 600; }
+        .akun-isi-input { box-sizing: border-box; display: block; width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--a-tepi); border-radius: 6px; background: var(--a-kertas); color: var(--a-tinta); font-size: 1rem; }
+        .akun-isi-daftar { margin: 8px 0 0; padding: 0; list-style: none; }
+        .akun-isi-daftar li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--a-garis); overflow-wrap: anywhere; }
+        .akun-isi-daftar small { display: block; color: var(--a-redup); }
+        .akun-isi-aksi { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
         .akun-kartu::backdrop { background: rgba(15, 23, 42, .7); }
         .akun-kartu-isi { display: flex; flex-direction: column; gap: 10px; outline: none; }
         .akun-kartu .akun-btn { width: 100%; }
@@ -2700,7 +2805,7 @@
         .idg-kop { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 28px 52px; background: var(--kop); color: var(--kop-teks); border-bottom: 5px solid var(--garis); }
         .idg-sekolah { font-size: 1.1875rem; font-weight: 700; line-height: 1.3; }
         .idg-jenis { font-size: .875rem; line-height: 1.45; margin-top: 3px !important; }
-        .idg-logo { flex: none; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; overflow: hidden; font-size: .75rem; text-align: center; }
+        .idg-logo { flex: none; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; overflow: hidden; font-size: .75rem; text-align: center; }
         .idg-logo span { display: grid; place-items: center; width: 100%; height: 100%; border: 1.5px dashed currentColor; border-radius: 50%; }
         .idg-logo img { width: 100%; height: 100%; object-fit: contain; }
 
@@ -2710,15 +2815,32 @@
         .idg-id { grid-area: id; min-width: 0; overflow-wrap: anywhere; }
         .idg-nama { font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
         .idg-user { font-size: .875rem; color: #5b6575; margin-top: 2px !important; }
+        /* Title guru: chip sertifikat di bawah nama, maksimal 3, sisanya +N membuka dropdown Prestasi & Sertifikat. */
+        .idg-title { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .idg-title[hidden] { display: none; }
+        .idg-title-chip { display: inline-block; max-width: 100%; padding: 2px 11px; border: 1px solid var(--garis); border-radius: 99px; background: var(--muda); color: var(--warna); font: inherit; font-size: .8125rem; font-weight: 800; letter-spacing: .03em; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        button.idg-title-chip { cursor: pointer; background: #fff; }
+        button.idg-title-chip:hover, button.idg-title-chip:focus-visible { background: var(--warna); color: #fff; outline: none; }
         .idg-data { grid-area: rows; display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 6px 16px; margin: 12px 0 0; font-size: .9375rem; }
         .idg-data dt { color: #5b6575; }
         .idg-data dd { margin: 0; font-weight: 700; }
         .idg-data dd.idg-warna { color: var(--warna); }
+        .idg-ket { display: block; margin-top: 4px; font-size: .8125rem; font-weight: 400; line-height: 1.4; color: #5b6575; }
         .idg-chip { display: inline-block; padding: 1px 11px; border-radius: 99px; background: var(--muda); color: var(--warna); font-weight: 800; letter-spacing: .04em; }
 
         .idg-sosmed { grid-area: soc; display: flex; gap: 8px; justify-content: flex-end; padding-top: 2px; }
         .idg-soc { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--muda); color: var(--warna); font-size: 1.0625rem; text-decoration: none; transition: transform .2s, background .2s, color .2s; }
         .idg-soc:hover, .idg-soc:focus-visible { background: var(--warna); color: #fff; transform: translateY(-2px); }
+        /* Warna khas tiap platform. Selector ganda (.idg-soc.is-x) supaya menang atas warna jurusan. */
+        .idg-soc.is-instagram, .idg-soc.is-youtube, .idg-soc.is-tiktok, .idg-soc.is-linkedin, .idg-soc.is-github { color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.18); }
+        .idg-soc.is-instagram { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+        .idg-soc.is-youtube { background: #ff0000; }
+        .idg-soc.is-tiktok { background: #000; }
+        .idg-soc.is-tiktok i { text-shadow: -1.5px -1px 0 #25f4ee, 1.5px 1px 0 #fe2c55; }
+        .idg-soc.is-linkedin { background: #0a66c2; }
+        .idg-soc.is-github { background: #181717; }
+        .idg-soc:hover, .idg-soc:focus-visible { filter: brightness(1.12); }
+        .idg-soc:focus-visible { outline: 2px solid var(--warna); outline-offset: 2px; }
         @media (hover: hover) {
             .idg-soc::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; font-size: .75rem; line-height: 1.3; padding: 4px 8px; border-radius: 6px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 5; }
             .idg-soc:last-child::after { left: auto; right: 0; transform: none; }
@@ -2739,24 +2861,23 @@
         .idg-drop > div { overflow: hidden; visibility: hidden; transition: visibility 0s .35s; }
         .idg-drop.buka > div { visibility: visible; transition-delay: 0s; }
         .idg-kolom { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 4px 28px 24px; }
-        .idg-kolom.satu { grid-template-columns: 1fr; }
-        .idg-kolom h3 { font-size: .9375rem; font-weight: 700; color: #5b6575; margin: 0 0 10px !important; }
+        .idg-kosong { grid-column: 1 / -1; margin: 0; color: #5b6575; font-size: .875rem; }
+        .idg-kolom h3 { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5b6575; margin: 0 0 10px !important; }
         .idg-prestasi { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef2f6; font-size: .9375rem; line-height: 1.4; }
         .idg-prestasi:last-child { border-bottom: 0; }
-        .idg-prestasi > i { flex: none; margin-top: 3px; color: var(--warna); }
+        .idg-prestasi > i { flex: none; font-style: normal; font-size: 1.125rem; }
         .idg-prestasi small { display: block; margin-top: 1px; color: #5b6575; font-size: .8125rem; }
         .idg-sert { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        .idg-kolom.satu .idg-sert { grid-template-columns: repeat(3, 1fr); }
         .idg-sert-item { border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; background: #fff; }
         .idg-sert-gbr { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--muda); color: var(--warna); font-size: 1.5rem; }
         .idg-sert-gbr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-        .idg-sert-item span { display: block; padding: 6px 8px; font-size: .8125rem; font-weight: 600; line-height: 1.3; }
+        .idg-sert-item > span { display: block; padding: 6px 8px; font-size: .8125rem; font-weight: 600; line-height: 1.3; }
 
         @container (max-width: 520px) {
             .idg-kop { padding: 16px 16px 44px; }
             .idg-sekolah { font-size: 1rem; }
             .idg-jenis { font-size: .8125rem; }
-            .idg-logo { width: 52px; height: 52px; }
+            .idg-logo { width: 72px; height: 72px; }
             .idg-badan { gap: 14px; padding: 0 16px 16px; }
             .idg-foto { width: 84px; height: 104px; margin-top: -30px; }
             .idg-info { grid-template-columns: minmax(0, 1fr); grid-template-areas: "id" "rows" "soc"; }
@@ -2767,7 +2888,6 @@
             .idg-bio { margin: 0 16px 16px; }
             .idg-toggle { padding: 13px 16px; }
             .idg-kolom { grid-template-columns: 1fr; padding: 4px 16px 20px; }
-            .idg-kolom.satu .idg-sert { grid-template-columns: repeat(2, 1fr); }
         }
         @media (prefers-reduced-motion: reduce) { .idg-drop, .idg-drop > div, .idg-toggle i, .idg-soc { transition: none; } }
 
@@ -2861,8 +2981,13 @@
             linkedin:  { label: 'LinkedIn',  host: 'linkedin.com',  ikon: 'fa-linkedin-in' },
             github:    { label: 'GitHub',    host: 'github.com',    ikon: 'fa-github' }
         };
+        // Data dari server, lalu ditimpa isian guru yang tersimpan di browser (per akun).
+        function kunciIsi() { return 'guru_kartu_isi_' + (document.body.dataset.loginUsername || ''); }
+        function bacaJson(t) { try { var d = JSON.parse(t || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } }
         function idgData() {
-            try { var d = JSON.parse(($('idg-data') || {}).textContent || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; }
+            var d = bacaJson(($('idg-data') || {}).textContent), lokal = bacaJson(baca(kunciIsi()).v);
+            ['sosmed', 'penghargaan', 'sertifikat'].forEach(function (k) { if (lokal[k]) d[k] = lokal[k]; });
+            return d;
         }
         function idgEsc(s) {
             return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; });
@@ -2877,6 +3002,7 @@
             } catch (e) { return null; }
         }
         function idgUrlGambar(url) {
+            if (/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(url)) return url;   // foto yang diunggah guru
             try { var u = new URL(url, location.href); return (u.protocol === 'https:' || u.origin === location.origin) ? u.href : null; } catch (e) { return null; }
         }
         function idgTutup() {
@@ -2895,15 +3021,17 @@
                 if (!s[k]) return;
                 var href = idgUrlAman(k, s[k]); if (!href) return;
                 var tip = IDG_PLATFORM[k].label + ' \u00b7 ' + href.replace(/^https:\/\/(www\.)?[^\/]+\/?/, '');
-                html += '<a class="idg-soc" href="' + idgEsc(href) + '" target="_blank" rel="noopener noreferrer" aria-label="Buka ' + IDG_PLATFORM[k].label + ' (tab baru)" data-tip="' + idgEsc(tip) + '"><i class="fa-brands ' + IDG_PLATFORM[k].ikon + '" aria-hidden="true"></i></a>';
+                html += '<a class="idg-soc is-' + k + '" href="' + idgEsc(href) + '" target="_blank" rel="noopener noreferrer" aria-label="Buka ' + IDG_PLATFORM[k].label + ' (tab baru)" data-tip="' + idgEsc(tip) + '"><i class="fa-brands ' + IDG_PLATFORM[k].ikon + '" aria-hidden="true"></i></a>';
             });
             $('idg-sosmed').innerHTML = html;
             $('idg-sosmed').hidden = !html;
 
-            var e = d.ekskul, adaEkskul = !!(e && e.nama);
+            /* Cadangan: dipakai kalau app.py belum mengirim kartu_guru.ekskul. Ganti jadi null kalau ekskul hanya boleh dari data guru. */
+            var EKSKUL_BAWAAN = { role: 'Ketua', nama: 'CYBER', ket: 'Mempelajari bahasa pemrograman dan skill' };
+            var e = d.ekskul || EKSKUL_BAWAAN, adaEkskul = !!(e && e.nama);
             $('idg-ekskul-k').hidden = !adaEkskul;
             $('idg-ekskul-v').hidden = !adaEkskul;
-            if (adaEkskul) $('idg-ekskul-v').innerHTML = (e.role ? idgEsc(e.role) + ' ' : '') + '<span class="idg-chip">' + idgEsc(e.nama) + '</span>';
+            if (adaEkskul) $('idg-ekskul-v').innerHTML = (e.role ? idgEsc(e.role) + ' ' : '') + '<span class="idg-chip">' + idgEsc(e.nama) + '</span>' + (e.ket ? '<small class="idg-ket">' + idgEsc(e.ket) + '</small>' : '');
 
             // Bio: yang ditulis guru di Akun Saya (guru_bio) menang atas bio dari server.
             var b = baca(KEY_BIO).v;
@@ -2913,23 +3041,130 @@
 
             var p = (Array.isArray(d.penghargaan) ? d.penghargaan : []).filter(function (x) { return x && x.judul; });
             $('idg-prestasi').innerHTML = p.map(function (x) {
-                return '<div class="idg-prestasi"><i class="fa-solid fa-trophy" aria-hidden="true"></i><div>' + idgEsc(x.judul) + (x.ket ? '<small>' + idgEsc(x.ket) + '</small>' : '') + '</div></div>';
-            }).join('');
-            $('idg-sec-prestasi').hidden = !p.length;
+                return '<div class="idg-prestasi"><i aria-hidden="true">🏆</i><div>' + idgEsc(x.judul) + (x.ket ? '<small>' + idgEsc(x.ket) + '</small>' : '') + '</div></div>';
+            }).join('') || '<p class="idg-kosong">Belum ada penghargaan.</p>';
 
             var c = (Array.isArray(d.sertifikat) ? d.sertifikat : []).map(function (x) { return typeof x === 'string' ? { judul: x } : x; }).filter(function (x) { return x && x.judul; });
             $('idg-sert').innerHTML = c.map(function (x) {
                 var g = x.gambar ? idgUrlGambar(x.gambar) : null;
-                return '<div class="idg-sert-item"><div class="idg-sert-gbr"><i class="fa-solid fa-award" aria-hidden="true"></i>' + (g ? '<img src="' + idgEsc(g) + '" alt="" loading="lazy">' : '') + '</div><span>' + idgEsc(x.judul) + '</span></div>';
-            }).join('');
+                return '<div class="idg-sert-item"><div class="idg-sert-gbr"><span aria-hidden="true">📜</span>' + (g ? '<img src="' + idgEsc(g) + '" alt="" loading="lazy">' : '') + '</div><span>' + idgEsc(x.judul) + '</span></div>';
+            }).join('') || '<p class="idg-kosong">Belum ada sertifikat.</p>';
             Array.prototype.forEach.call($('idg-sert').querySelectorAll('img'), function (im) { im.addEventListener('error', function () { im.remove(); }); });
-            $('idg-sec-sert').hidden = !c.length;
-
-            $('idg-kolom').classList.toggle('satu', !p.length || !c.length);
+            // Title: judul sertifikat tampil sebagai chip di bawah nama (maks. 3); sisanya jadi +N yang membuka dropdown.
+            var T = $('idg-title'), MAKS = 3;
+            T.innerHTML = c.slice(0, MAKS).map(function (x) { return '<span class="idg-title-chip" role="listitem" title="' + idgEsc(x.judul) + '">' + idgEsc(x.judul) + '</span>'; }).join('')
+                + (c.length > MAKS ? '<button type="button" class="idg-title-chip" role="listitem" data-idg-lebih aria-label="Lihat ' + (c.length - MAKS) + ' sertifikat lainnya">+' + (c.length - MAKS) + '</button>' : '');
+            T.hidden = !c.length;
+            var lebih = T.querySelector('[data-idg-lebih]');
+            if (lebih) lebih.addEventListener('click', function () {
+                var tg = $('idg-toggle');
+                if (tg.getAttribute('aria-expanded') !== 'true') window.idgBuka(tg);
+                tg.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            });
             $('idg-n').textContent = p.length + c.length;
-            $('idg-lainnya').hidden = !(p.length + c.length);
             idgTutup();   // setiap kartu dibuka, daftar penghargaan mulai dalam keadaan tertutup
         }
+
+        /* ---------- Edit isi kartu: tab Prestasi dan Media sosial ---------- */
+        var NAMA_ISI = { penghargaan: 'Prestasi', sertifikat: 'Sertifikat' };
+        function daftarIsi(k) {
+            var a = idgData()[k];
+            return (Array.isArray(a) ? a : []).map(function (x) { return typeof x === 'string' ? { judul: x } : x; }).filter(function (x) { return x && x.judul; });
+        }
+        function pesanIsi(form, pesan, jenis) {
+            var el = form.querySelector('.akun-status');
+            el.className = 'akun-status' + (jenis ? ' ' + jenis : '');
+            el.textContent = pesan || '';
+        }
+        function simpanIsi(form, k, nilai) {
+            var lokal = bacaJson(baca(kunciIsi()).v);
+            lokal[k] = nilai;
+            try { localStorage.setItem(kunciIsi(), JSON.stringify(lokal)); } catch (e) {
+                pesanIsi(form, 'Gagal menyimpan. Penyimpanan browser penuh atau dinonaktifkan.', 'err');
+                return false;
+            }
+            return true;
+        }
+        function tampilDaftarIsi(k) {
+            $('akun-isi').querySelector('[data-daftar="' + k + '"]').innerHTML = daftarIsi(k).map(function (x, i) {
+                var g = x.gambar ? idgUrlGambar(x.gambar) : null;
+                return '<li>' + (g ? '<img src="' + idgEsc(g) + '" alt="">' : '') + '<div>' + idgEsc(x.judul) + (x.ket ? '<small>' + idgEsc(x.ket) + '</small>' : '') + '</div><button type="button" class="akun-tautan akun-tautan-bahaya" data-hapus="' + i + '" aria-label="Hapus ' + idgEsc(x.judul) + '">Hapus</button></li>';
+            }).join('');
+        }
+        window.akunTabIsi = function (tab) {
+            ['prestasi', 'sosmed'].forEach(function (t) {
+                $('tab-isi-' + t).setAttribute('aria-selected', t === tab ? 'true' : 'false');
+                $('panel-isi-' + t).hidden = t !== tab;
+            });
+        };
+        window.akunEditKartu = function () {
+            var s = idgData().sosmed || {};
+            $('akun-isi').querySelectorAll('form').forEach(function (f) { f.reset(); pesanIsi(f, ''); });
+            $('akun-isi-link').innerHTML = Object.keys(IDG_PLATFORM).map(function (k) {
+                return '<label class="akun-isi-label" for="isi-' + k + '">' + IDG_PLATFORM[k].label + '</label><input id="isi-' + k + '" class="akun-isi-input" type="url" value="' + idgEsc(s[k] || '') + '" placeholder="https://' + IDG_PLATFORM[k].host + '/...">';
+            }).join('');
+            tampilDaftarIsi('penghargaan');
+            tampilDaftarIsi('sertifikat');
+            akunTabIsi('prestasi');
+            $('akun-isi').showModal();
+        };
+        // Foto dikecilkan dulu agar muat di penyimpanan browser.
+        function kecilkanFoto(file, selesai, gagal) {
+            var url = URL.createObjectURL(file), im = new Image();
+            im.onload = function () {
+                var r = Math.min(1, 480 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(im.width * r)); c.height = Math.max(1, Math.round(im.height * r));
+                var g = c.getContext('2d');
+                g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+                g.drawImage(im, 0, 0, c.width, c.height);
+                URL.revokeObjectURL(url);
+                selesai(c.toDataURL('image/jpeg', 0.75));
+            };
+            im.onerror = function () { URL.revokeObjectURL(url); gagal(); };
+            im.src = url;
+        }
+        window.akunIsiSimpan = function (form) {
+            var mode = form.getAttribute('data-jenis');
+            if (mode === 'sosmed') {
+                var hasil = {}, salah = [];
+                Object.keys(IDG_PLATFORM).forEach(function (k) {
+                    var v = $('isi-' + k).value.trim();
+                    if (!v) return;
+                    if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v;
+                    var aman = idgUrlAman(k, v);
+                    if (aman) hasil[k] = aman; else salah.push(IDG_PLATFORM[k].label);
+                });
+                if (salah.length) { pesanIsi(form, 'Link ' + salah.join(', ') + ' tidak valid. Pakai alamat https dari situs tersebut.', 'err'); return; }
+                if (simpanIsi(form, 'sosmed', hasil)) pesanIsi(form, 'Media sosial tersimpan.', 'ok');
+                return;
+            }
+            var inputJudul = $(mode === 'penghargaan' ? 'isi-prestasi-judul' : 'isi-sert-judul'), judul = inputJudul.value.trim();
+            if (!judul) { pesanIsi(form, 'Judul wajib diisi.', 'err'); inputJudul.focus(); return; }
+            var tombol = form.querySelector('[type="submit"]');
+            function tambah(gambar) {
+                tombol.disabled = false;
+                var item = { judul: judul };
+                if (mode === 'penghargaan' && $('isi-prestasi-ket').value.trim()) item.ket = $('isi-prestasi-ket').value.trim();
+                if (gambar) item.gambar = gambar;
+                if (!simpanIsi(form, mode, daftarIsi(mode).concat(item))) return;
+                form.reset();
+                tampilDaftarIsi(mode);
+                pesanIsi(form, NAMA_ISI[mode] + ' ditambahkan.', 'ok');
+            }
+            var foto = mode === 'sertifikat' && $('isi-sert-foto').files[0];
+            if (!foto) { tambah(); return; }
+            tombol.disabled = true;   // cegah tersimpan dua kali selama foto diproses
+            kecilkanFoto(foto, tambah, function () { tombol.disabled = false; pesanIsi(form, 'File itu tidak bisa dibaca sebagai gambar.', 'err'); });
+        };
+        $('akun-isi').addEventListener('click', function (ev) {
+            var t = ev.target.closest('[data-hapus]');
+            if (!t) return;
+            var form = t.closest('form'), mode = form.getAttribute('data-jenis');
+            var a = daftarIsi(mode), i = Number(t.getAttribute('data-hapus'));
+            if (!a[i] || !confirm('Hapus "' + a[i].judul + '"?')) return;
+            a.splice(i, 1);
+            if (simpanIsi(form, mode, a)) { tampilDaftarIsi(mode); pesanIsi(form, 'Dihapus.', 'ok'); }
+        });
 
         window.akunGantiFoto = function () {
             var inp = $('input-ganti-foto-guru');
@@ -3526,5 +3761,2693 @@
     <!-- Riwayat chat SCORUS AI (sidebar + simpan ke database). Harus SESUDAH skrip chat di atas. -->
     <script src="../static/js/scorus_history_client.js?v=20261004a"></script>
     <script src="../static/js/scorus_history_ui.js?v=20261004a"></script>
+    <style id="guru-menu-profil-css">
+        #profile-dropdown-guru.guru-profile-dropdown-panel { padding: 6px; overflow-x: hidden; }
+        @media (min-width: 768px) { #profile-dropdown-guru.guru-profile-dropdown-panel { padding: 6px; width: 17rem; } }
+        @media (max-width: 767px) { #profile-dropdown-guru.guru-profile-dropdown-panel { padding: 10px 10px calc(14px + env(safe-area-inset-bottom, 0px)); } }
+        .gm-identitas { display: flex; align-items: center; gap: 12px; padding: 10px 10px 14px; }
+        .gm-foto { flex: none; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 999px; overflow: hidden; cursor: zoom-in; background: #e2e8f0; }
+        .gm-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .gm-teks { min-width: 0; }
+        .gm-nama { margin: 0; font-size: 14px; font-weight: 800; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .gm-handle { margin: 0; font-size: 12px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .gm-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-top: 1px solid #e2e8f0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: #1e293b; text-align: left; text-decoration: none; cursor: pointer; }
+        .gm-item i { width: 18px; text-align: center; color: #64748b; }
+        .gm-item:hover { background: #f1f5f9; }
+        .gm-keluar, .gm-keluar i { color: #be123c; }
+        .gm-foto:focus-visible, .gm-item:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
+        html.dark #profile-dropdown-guru.guru-profile-dropdown-panel { background: #111a2e; border-color: #26324d; }
+        html.dark .gm-nama { color: #f1f5f9; }
+        html.dark .gm-handle, html.dark .gm-item i { color: #94a3b8; }
+        html.dark .gm-item { color: #e2e8f0; border-top-color: #26324d; }
+        html.dark .gm-item:hover { background: #1c2740; }
+        html.dark .gm-keluar, html.dark .gm-keluar i { color: #fb7185; }
+
+        #modal-expanded-foto-guru { position: fixed; inset: 0; z-index: 120; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 16px; background: rgba(2, 6, 23, .92); }
+        #modal-expanded-foto-guru.hidden { display: none; }
+        #gz-panggung { width: min(88vw, 68vh, 480px); aspect-ratio: 1; overflow: hidden; border-radius: 16px; touch-action: none; cursor: zoom-in; user-select: none; }
+        #gz-panggung.gz-geser { cursor: grab; }
+        #expanded-foto-guru-img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; transform-origin: center; }
+        .gz-bilah { display: flex; align-items: center; gap: 8px; }
+        .gz-tombol, .gz-persen { height: 44px; min-width: 44px; border: 0; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; font: inherit; cursor: pointer; }
+        .gz-persen { min-width: 76px; font-size: 13px; font-weight: 700; }
+        .gz-tombol:hover, .gz-persen:hover { background: rgba(255,255,255,.22); }
+        .gz-tombol:disabled { opacity: .35; cursor: default; }
+        .gz-tutup { position: absolute; top: 16px; right: 16px; }
+    </style>
+    <script id="guru-menu-profil">
+    (function () {
+        function $(id) { return document.getElementById(id); }
+        var modal = $('modal-expanded-foto-guru'), panggung = $('gz-panggung'), img = $('expanded-foto-guru-img');
+        var MIN = 1, MAKS = 4, skala = 1, x = 0, y = 0, jari = new Map(), gerak = false, asal = null;
+
+        function gambar() {
+            var batas = panggung.clientWidth * (skala - 1) / 2;
+            x = Math.max(-batas, Math.min(batas, x)); y = Math.max(-batas, Math.min(batas, y));
+            img.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + skala + ')';
+            modal.querySelector('[data-gz="reset"]').textContent = Math.round(skala * 100) + '%';
+            modal.querySelector('[data-gz="kecil"]').disabled = skala <= MIN;
+            modal.querySelector('[data-gz="besar"]').disabled = skala >= MAKS;
+            panggung.classList.toggle('gz-geser', skala > 1);
+        }
+        // Zoom berpusat pada titik (cx, cy) di layar; tanpa titik = tengah foto.
+        function zoom(baru, cx, cy) {
+            baru = Math.max(MIN, Math.min(MAKS, baru));
+            var r = panggung.getBoundingClientRect();
+            var px = cx === undefined ? 0 : cx - r.left - r.width / 2, py = cy === undefined ? 0 : cy - r.top - r.height / 2;
+            x = px - (px - x) * baru / skala; y = py - (py - y) * baru / skala;
+            skala = baru; gambar();
+        }
+        window.openExpandedPhotoGuru = function (e) {
+            if (e) e.stopPropagation();
+            var sumber = $('dropdown-user-avatar-guru');
+            if (!sumber) return;
+            img.src = sumber.src;
+            var dd = $('profile-dropdown-guru'); if (dd) dd.classList.add('hidden');
+            jari.clear(); asal = document.activeElement;
+            modal.classList.remove('hidden');
+            skala = 1; x = y = 0; gambar();
+            modal.querySelector('.gz-tutup').focus();
+        };
+        window.closeExpandedPhotoGuru = function () {
+            modal.classList.add('hidden'); jari.clear();
+            if (asal && asal.focus) asal.focus();
+        };
+        window.guruMenuKeluar = function (e) {
+            var asli = $('akun-keluar');
+            if (!asli) return;                       // tanpa tombol asli: tautan logout berjalan normal
+            e.preventDefault(); e.stopPropagation();
+            $('profile-dropdown-guru').classList.add('hidden');
+            asli.click();                            // memakai konfirmasi keluar yang sudah ada
+        };
+
+        modal.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var t = e.target.closest('[data-gz]');
+            if (!t) { if (e.target === modal) closeExpandedPhotoGuru(); return; }
+            var a = t.getAttribute('data-gz');
+            if (a === 'tutup') closeExpandedPhotoGuru();
+            else if (a === 'besar') zoom(skala + .5);
+            else if (a === 'kecil') zoom(skala - .5);
+            else zoom(1);
+        });
+        panggung.addEventListener('wheel', function (e) { e.preventDefault(); zoom(skala * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); }, { passive: false });
+        panggung.addEventListener('dblclick', function (e) { zoom(skala > 1 ? 1 : 2.5, e.clientX, e.clientY); });
+        panggung.addEventListener('pointerdown', function (e) { panggung.setPointerCapture(e.pointerId); jari.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
+        panggung.addEventListener('pointermove', function (e) {
+            var p = jari.get(e.pointerId); if (!p) return;
+            if (jari.size === 1) { x += e.clientX - p.x; y += e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; gambar(); return; }
+            var v = Array.from(jari.values()), lama = Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y);   // cubit dua jari
+            p.x = e.clientX; p.y = e.clientY;
+            var kini = Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y);
+            if (lama > 0) zoom(skala * kini / lama, (v[0].x + v[1].x) / 2, (v[0].y + v[1].y) / 2);
+        });
+        ['pointerup', 'pointercancel'].forEach(function (n) { panggung.addEventListener(n, function (e) { jari.delete(e.pointerId); }); });
+        document.addEventListener('keydown', function (e) {
+            if (modal.classList.contains('hidden')) return;
+            if (e.key === 'Escape') closeExpandedPhotoGuru();
+            else if (e.key === '+' || e.key === '=') zoom(skala + .5);
+            else if (e.key === '-') zoom(skala - .5);
+        });
+        var nama = document.querySelector('[aria-label="Buka menu profil"]');
+        if (nama) nama.addEventListener('keydown', function (e) { if (e.key === 'Enter') nama.click(); });
+    })();
+    </script>
+    <style id="guru-kartu-putar-css">
+        .akun-kartu { overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; }
+        .akun-kartu::-webkit-scrollbar { display: none; }   /* scrollbar disembunyikan, kartu tetap bisa digulir */
+        #idg-putar { perspective: 1400px; }
+        #idg-3d { display: grid; grid-template-columns: minmax(0, 1fr); transform-style: preserve-3d; will-change: transform; }
+        #idg-putar.bisa { touch-action: pan-y; cursor: grab; user-select: none; }
+        #idg-putar.digeser { cursor: grabbing; }
+        #idg-putar.digeser #idg-3d { transition: none; }
+        #idg-3d > .idg { grid-area: 1 / 1; min-width: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+        #idg-3d > #idg-belakang { margin: 0; transform: rotateY(180deg) translateZ(var(--tz, 0px)); }
+        /* Ketebalan fisik: kartu PVC CR80 = 0,76 mm x 85,6 mm (~0,89% lebar). --tz = setengah tebal, dihitung JS.
+           Cuma 4 strip tepi kecil (bukan tumpukan lapisan) supaya perputaran manual tetap ringan. */
+        #idg-3d { position: relative; }
+        #idg-3d > .idg-sisi { position: absolute; pointer-events: none; background: #dfe4ec; }
+        #idg-3d > .idg-sisi-k, #idg-3d > .idg-sisi-r { top: 0; bottom: 0; width: calc(var(--tz, 0px) * 2); background: linear-gradient(90deg, #c9d1dc, #eef1f5 50%, #c9d1dc); }
+        #idg-3d > .idg-sisi-k { left: calc(var(--tz, 0px) * -1); transform: rotateY(90deg); }
+        #idg-3d > .idg-sisi-r { right: calc(var(--tz, 0px) * -1); transform: rotateY(90deg); }
+        #idg-3d > .idg-sisi-a, #idg-3d > .idg-sisi-b { left: 0; right: 0; height: calc(var(--tz, 0px) * 2); background: linear-gradient(180deg, #c9d1dc, #eef1f5 50%, #c9d1dc); }
+        #idg-3d > .idg-sisi-a { top: calc(var(--tz, 0px) * -1); transform: rotateX(90deg); }
+        #idg-3d > .idg-sisi-b { bottom: calc(var(--tz, 0px) * -1); transform: rotateX(90deg); }
+        #idg-3d.terkunci > .idg-sisi { display: none; }
+        #idg-3d > #akun-kartu-muka { display: flex; flex-direction: column; transform: translateZ(var(--tz, 0px)); }
+        #akun-kartu-muka > #idg-lainnya { margin-top: auto; }
+        #idg-3d.terkunci > #idg-belakang { display: none; }
+        #idg-belakang p, #idg-belakang h3, #idg-belakang dl, #idg-belakang dd { margin: 0; }
+        .idg-b-kop { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 18px 28px; background: var(--kop); color: var(--kop-teks); border-bottom: 5px solid var(--garis); }
+        #idg-belakang .idg-b-kop p { color: inherit; font-size: .8125rem; }
+        #idg-belakang .idg-b-kop .idg-b-sekolah { font-size: 1.25rem; font-weight: 800; }
+        #idg-belakang-logo { flex: none; width: 64px; height: 64px; object-fit: contain; }
+        #idg-3d > #idg-belakang { display: flex; flex-direction: column; }   /* isi mengisi tinggi kartu, bukan menggantung di atas */
+        .idg-b-isi { position: relative; flex: 1; display: flex; align-items: stretch; gap: 28px; padding: 26px 28px 20px; }
+        /* Desain A: tanda air logo sekolah berwarna, transparan, keluar dari tepi kanan kartu, di belakang teks. */
+        #idg-b-tandaair { position: absolute; z-index: 0; right: -84px; top: 46%; width: 350px; height: 350px; transform: translateY(-50%); object-fit: contain; filter: saturate(1.1); opacity: .2; pointer-events: none; user-select: none; }
+        #idg-b-tandaair:not([src]) { display: none; }
+        #idg-belakang .idg-b-nama { font-size: 1.5rem; font-weight: 700; line-height: 1.15; color: #0f172a; overflow-wrap: anywhere; }
+        #idg-belakang .idg-b-user { margin: 2px 0 14px; font-size: .8125rem; color: #5b6575; }
+        .idg-b-info { display: flex; flex-direction: column; }
+        .idg-b-info dl { margin-bottom: 14px; }
+        #idg-belakang .idg-b-bioblok { margin-top: auto; padding: 10px 14px; background: #f8fafc; border-left: 4px solid var(--garis); border-radius: 0; }
+        #idg-belakang .idg-b-bioblok h3 { margin: 0 0 2px !important; font-size: .8125rem; font-weight: 600; color: #5b6575; }
+        .idg-b-kaki { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; padding: 12px 28px; background: var(--muda); border-top: 2px solid var(--garis); color: var(--warna); font-size: .75rem; font-weight: 700; letter-spacing: .04em; }
+        #idg-qr-kolom { flex: none; width: 210px; align-self: flex-start; text-align: center; }
+        #idg-qr-kolom[hidden] { display: none; }
+        #idg-qr-kolom, .idg-b-info { position: relative; z-index: 1; }
+        .idg-qr { position: relative; width: 210px; height: 210px; background: #fff; border: 2px solid var(--muda); border-radius: 12px; overflow: hidden; }
+        #idg-qr svg { display: block; width: 100%; height: 100%; }
+        #idg-qr-logo { position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; transform: translate(-50%, -50%); object-fit: contain; border: 3px solid #fff; border-radius: 50%; background: #fff; box-sizing: content-box; }
+        #idg-belakang .idg-qr-teks { margin-top: 8px; font-size: .8125rem; color: #475569; }
+        .idg-qr-teks b { color: #12306b; }
+        #idg-qr-pilih { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+        #idg-qr-pilih button { width: 32px; height: 32px; padding: 0; border: 2px solid transparent; border-radius: 50%; cursor: pointer; opacity: .45; font-size: .875rem; }
+        #idg-qr-pilih button[aria-pressed="true"] { opacity: 1; border-color: var(--garis); }
+        .idg-b-info { flex: 1; min-width: 0; }
+        #idg-belakang .idg-b-info h3 { font-size: .9375rem; font-weight: 700; color: #12306b; margin-bottom: 6px !important; }
+        #idg-belakang #idg-b-bio { font-size: .875rem; line-height: 1.5; color: #334155; overflow-wrap: anywhere; }
+        .idg-b-info dl { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 6px 10px; font-size: .875rem; }
+        .idg-b-info dt { color: #5b6575; }
+        .idg-b-info dd { font-weight: 700; color: #1e293b; }
+        @media (max-width: 560px) {
+            .idg-b-kop { padding: 14px 16px; }
+            #idg-belakang .idg-b-kop .idg-b-sekolah { font-size: 1rem; }
+            #idg-belakang-logo { width: 48px; height: 48px; }
+            .idg-b-isi { flex-direction: column; align-items: center; gap: 14px; padding: 16px; }
+            .idg-b-kaki { padding: 10px 16px; }
+            .idg-b-info { flex: none; width: 100%; }
+            #idg-qr-kolom { align-self: center; }
+            #idg-b-tandaair { width: 240px; height: 240px; right: -60px; top: auto; bottom: 70px; transform: none; }
+        }
+        #idg-tombol-otomatis[hidden], #idg-tombol-putar[hidden] { display: none; }
+        @media (max-width: 560px) { .idg-qr, #idg-qr-kolom { width: 150px; } .idg-qr { height: 150px; } }
+        @media (prefers-reduced-motion: reduce) { #idg-3d, #idg-3d.keliling { transition: none; } }
+    </style>
+    <!-- qrcode-generator 1.4.4 (c) Kazuhiko Arase, lisensi MIT. Ditanam agar QR jalan tanpa internet. -->
+    <script id="lib-qrcode">
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+    </script>
+    <script id="guru-kartu-putar">
+    (function () {
+        function $(id) { return document.getElementById(id); }
+        var wadah = $('idg-putar'), badan = $('idg-3d'), muka = $('akun-kartu-muka'), belakang = $('idg-belakang');
+        var tombol = $('idg-tombol-putar'), toggle = $('idg-toggle'), dialog = $('akun-kartu');
+        if (!wadah || !toggle) return;
+        var sudut = 0, awal = null;          // sudut TUJUAN (kelipatan 180 saat diam) + data seretan
+        var tampil = 0, kec = 0;            // sudut yang sedang digambar + kecepatannya (deg/dtk)
+        var tiltX = 0, tiltY = 0, tiltTX = 0, tiltTY = 0;   // miring halus mengikuti mouse
+        var seret = false, jejak = [], rafId = 0, tLalu = 0;
+        var KURANG = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var PEGAS_K = 26, PEGAS_C = 8.7;    // pegas lembut: berhenti mulus, sedikit memantul
+        var TILT_Y = 7, TILT_X = 5;         // derajat miring maksimum saat mouse di atas kartu
+
+        function gambar() {
+            badan.style.transform = 'rotateX(' + tiltX.toFixed(2) + 'deg) rotateY(' + (tampil + tiltY).toFixed(2) + 'deg)';
+        }
+        function jalan(t) {
+            var dt = Math.min((t - tLalu) / 1000 || .016, .034); tLalu = t;
+            if (!seret) {
+                kec += (PEGAS_K * (sudut - tampil) - PEGAS_C * kec) * dt;
+                tampil += kec * dt;
+            }
+            var l = Math.min(1, dt * 12);
+            tiltX += (tiltTX - tiltX) * l; tiltY += (tiltTY - tiltY) * l;
+            var diam = !seret && Math.abs(sudut - tampil) < .05 && Math.abs(kec) < .5 &&
+                       Math.abs(tiltTX - tiltX) < .02 && Math.abs(tiltTY - tiltY) < .02;
+            if (diam) {                       // mendarat tepat simetris: depan / belakang
+                tampil = sudut; kec = 0; tiltX = tiltTX; tiltY = tiltTY; gambar(); rafId = 0; return;
+            }
+            gambar(); rafId = requestAnimationFrame(jalan);
+        }
+        function mulai() { if (!rafId) { tLalu = performance.now(); rafId = requestAnimationFrame(jalan); } }
+
+        function terbuka() { return toggle.getAttribute('aria-expanded') === 'true'; }
+        function pasang(d) {
+            sudut = d;
+            if (KURANG.matches) { tampil = d; kec = 0; gambar(); } else mulai();
+        }
+        function tandaiSisi() {
+            var balik = Math.abs(Math.round(sudut / 180)) % 2 === 1;
+            muka.inert = balik; belakang.inert = !balik; muka.setAttribute('aria-hidden', balik); belakang.setAttribute('aria-hidden', !balik);
+            $('idg-teks-putar').textContent = balik ? 'Lihat depan' : 'Lihat belakang';
+        }
+        var WARNA = { instagram: 'radial-gradient(circle at 30% 107%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)', youtube: '#ff0000', tiktok: '#000', linkedin: '#0a66c2', github: '#181717' };
+        var NAMA = { instagram: 'Instagram', youtube: 'YouTube', tiktok: 'TikTok', linkedin: 'LinkedIn', github: 'GitHub' };
+        function kunciQr() { return 'guru_kartu_qr_' + (document.body.dataset.loginUsername || ''); }
+        function pilihanQr() { try { return localStorage.getItem(kunciQr()); } catch (e) { return null; } }
+        var qrDipilih = pilihanQr();
+        function gambarQr() {
+            var daftar = {};
+            $('idg-sosmed').querySelectorAll('a').forEach(function (a) {
+                Object.keys(NAMA).forEach(function (k) { if (a.classList.contains('is-' + k)) daftar[k] = a; });
+            });
+            var kunci = Object.keys(daftar);
+            $('idg-qr-kolom').hidden = !kunci.length || typeof qrcode !== 'function';
+            if ($('idg-qr-kolom').hidden) return;
+            var k = daftar[qrDipilih] ? qrDipilih : kunci[0];
+            var q = qrcode(0, 'H'); q.addData(daftar[k].href); q.make();       // H: tetap terbaca walau tengahnya tertutup logo
+            $('idg-qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+            $('idg-qr').querySelectorAll('path').forEach(function (p) { p.setAttribute('fill', '#0b1f4d'); });
+            $('idg-qr').setAttribute('aria-label', 'Kode QR ' + NAMA[k] + ' guru');
+            $('idg-qr-nama').textContent = NAMA[k] + ' saya';
+            var pilih = $('idg-qr-pilih'); pilih.innerHTML = '';
+            if (kunci.length < 2) return;
+            kunci.forEach(function (n) {
+                var b = document.createElement('button'), ikon = daftar[n].querySelector('i');
+                b.type = 'button'; b.style.background = WARNA[n]; b.style.color = '#fff';
+                b.setAttribute('aria-label', 'QR ' + NAMA[n]); b.setAttribute('aria-pressed', n === k);
+                if (ikon) b.appendChild(ikon.cloneNode(true));
+                b.addEventListener('click', function () {
+                    qrDipilih = n; try { localStorage.setItem(kunciQr(), n); } catch (e) {}
+                    gambarQr();
+                });
+                pilih.appendChild(b);
+            });
+        }
+        function sinkronBelakang() {
+            belakang.setAttribute('data-versi', muka.getAttribute('data-versi'));
+            var logo = $('idg-logo').getAttribute('src');
+            if (logo) { $('idg-belakang-logo').src = logo; $('idg-qr-logo').src = logo; }
+            // Tanda air = logo SEKOLAH (sama dengan logo di sidebar), bukan logo jurusan; cadangan: logo jurusan.
+            var sek = document.querySelector('img[alt="Logo Sekolah"]'), srcSek = sek && sek.getAttribute('src');
+            if (srcSek || logo) $('idg-b-tandaair').src = srcSek || logo;
+            var j = muka.querySelector('[data-idg-jurusan]');
+            belakang.querySelectorAll('.idg-b-jurusan').forEach(function (el) { el.textContent = j ? j.textContent : ''; });
+            var bio = $('idg-bio').hidden ? '' : $('idg-bio-isi').textContent.trim();
+            $('idg-b-bio').textContent = bio || 'Belum ada bio.';
+            var ek = $('idg-ekskul-v'), bk = $('idg-b-ekskul-k'), bv = $('idg-b-ekskul-v');
+            bk.hidden = bv.hidden = ek.hidden; bv.innerHTML = ek.hidden ? '' : ek.innerHTML;
+            gambarQr();
+        }
+        // Kembali ke sisi depan tanpa animasi.
+        function reset() {
+            awal = null; seret = false; jejak = []; sudut = tampil = kec = 0; tiltX = tiltY = tiltTX = tiltTY = 0;
+            wadah.classList.remove('digeser'); gambar(); tandaiSisi();
+        }
+        function atur() {
+            if (terbuka()) reset();
+            wadah.classList.toggle('bisa', !terbuka()); tombol.hidden = terbuka(); badan.classList.toggle('terkunci', terbuka());
+        }
+        tombol.addEventListener('click', function () {
+            if (terbuka()) return;
+            pasang((Math.round(sudut / 180) + 1) * 180); tandaiSisi();   // setengah putaran lalu diam; dua kali = 360 derajat
+        });
+        wadah.addEventListener('pointerdown', function (e) {
+            if (terbuka() || e.button !== 0 || e.target.closest('a, button')) return;
+            awal = { x: e.clientX, y: e.clientY, sudut: tampil, id: e.pointerId, lebar: wadah.clientWidth || 1 };   // mulai dari posisi yang sedang terlihat
+            seret = true; kec = 0; sudut = tampil; jejak = [{ t: e.timeStamp, a: tampil }];
+            wadah.setPointerCapture(e.pointerId); wadah.classList.add('digeser');
+        });
+        wadah.addEventListener('pointermove', function (e) {
+            if (awal && e.pointerId === awal.id) {                       // seret manual: putar bebas 360 derajat ke dua arah
+                tampil = sudut = awal.sudut + (e.clientX - awal.x) * 360 / awal.lebar;
+                tiltTX = Math.max(-10, Math.min(10, (awal.y - e.clientY) * .08));
+                jejak.push({ t: e.timeStamp, a: tampil });
+                while (jejak.length > 2 && e.timeStamp - jejak[0].t > 100) jejak.shift();
+                mulai(); return;
+            }
+            if (e.pointerType !== 'mouse' || terbuka() || KURANG.matches) return;   // mouse hanya lewat: miring halus ke arah kursor
+            var r = wadah.getBoundingClientRect();
+            tiltTY = ((e.clientX - r.left) / r.width - .5) * 2 * TILT_Y;
+            tiltTX = (.5 - (e.clientY - r.top) / r.height) * 2 * TILT_X;
+            mulai();
+        });
+        wadah.addEventListener('pointerleave', function () {            // kursor pergi: kembali rata & simetris
+            if (awal) return;
+            tiltTX = tiltTY = 0; mulai();
+        });
+        function lepas(e) {
+            if (!awal || e.pointerId !== awal.id) return;
+            var v = 0, a = jejak[0], b = jejak[jejak.length - 1];
+            if (b !== a && b.t - a.t > 8 && e.timeStamp - b.t < 80) v = (b.a - a.a) / ((b.t - a.t) / 1000);
+            v = Math.max(-1400, Math.min(1400, v));                      // lemparan: bisa muter lebih dari sekali
+            awal = null; seret = false; wadah.classList.remove('digeser'); otomatis = false;   // geser manual: putar sendiri berhenti
+            tiltTX = tiltTY = 0;
+            sudut = Math.round((tampil + v * .2) / 180) * 180;           // berhenti rata: depan atau belakang
+            if (KURANG.matches) { tampil = sudut; kec = 0; gambar(); } else kec = v;
+            tandaiSisi(); mulai();
+        }
+        wadah.addEventListener('pointerup', lepas); wadah.addEventListener('pointercancel', lepas);
+        new MutationObserver(atur).observe(toggle, { attributes: true, attributeFilter: ['aria-expanded'] });
+        new MutationObserver(sinkronBelakang).observe(muka, { attributes: true, childList: true, characterData: true, subtree: true, attributeFilter: ['data-versi', 'src', 'hidden'] });
+        new MutationObserver(function () { if (dialog.open) { reset(); sinkronBelakang(); atur(); } }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+
+        /* ---------- Putar sendiri: berhenti stabil di tiap sisi, lalu lanjut searah ---------- */
+        var DIAM_DEPAN = 3500, DIAM_BELAKANG = 6000;
+        var tombolAuto = $('idg-tombol-otomatis'), jam = null, diArah = false;
+        var otomatis = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function jadwalkan(jeda) {
+            clearTimeout(jam);
+            tombolAuto.hidden = terbuka();
+            tombolAuto.textContent = otomatis ? 'Jeda putaran otomatis' : 'Putar otomatis';
+            if (!otomatis || !dialog.open || terbuka() || diArah || awal || document.hidden || !document.hasFocus()) return;
+            var balik = Math.abs(Math.round(sudut / 180)) % 2 === 1;
+            jam = setTimeout(function () {
+                if (document.hidden || !document.hasFocus()) return;   // jendela sedang tidak aktif: jangan putar
+                pasang((Math.round(sudut / 180) + 1) * 180); tandaiSisi();
+                jadwalkan();
+            }, jeda || 1400 + (balik ? DIAM_BELAKANG : DIAM_DEPAN));
+        }
+        // Mouse di atas kartu = sedang dibaca atau diklik, jadi kartu diam.
+        wadah.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { diArah = true; clearTimeout(jam); } });
+        wadah.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { diArah = false; jadwalkan(2000); } });
+        wadah.addEventListener('pointerdown', function () { clearTimeout(jam); });
+        ['pointerup', 'pointercancel'].forEach(function (n) { wadah.addEventListener(n, function () { jadwalkan(8000); }); });
+        tombol.addEventListener('click', function () { otomatis = false; jadwalkan(); });   // pilihan manual: kartu tetap di sisi itu
+        tombolAuto.addEventListener('click', function () { otomatis = !otomatis; jadwalkan(300); });
+        new MutationObserver(function () { jadwalkan(); }).observe(toggle, { attributes: true, attributeFilter: ['aria-expanded'] });
+        new MutationObserver(function () { diArah = false; if (dialog.open) otomatis = !KURANG.matches; jadwalkan(); }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+        /* ---------- Ketebalan kartu sungguhan ---------- */
+        var RASIO_TEBAL = 0.76 / 85.6;                          // tebal kartu CR80 asli / lebarnya
+        ['k', 'r', 'a', 'b'].forEach(function (k) {
+            var sisi = document.createElement('div');
+            sisi.className = 'idg-sisi idg-sisi-' + k; sisi.setAttribute('aria-hidden', 'true');
+            badan.appendChild(sisi);
+        });
+        function aturTebal() {
+            var w = wadah.clientWidth;
+            if (w) badan.style.setProperty('--tz', (Math.max(w * RASIO_TEBAL, 4) / 2).toFixed(2) + 'px');   // minimal 4 px supaya tetap terlihat
+        }
+        if (window.ResizeObserver) new ResizeObserver(aturTebal).observe(wadah);
+        aturTebal();
+        /* ---------- Jendela tidak aktif (pindah tab, screenshot, alt-tab) ----------
+           Browser menghentikan animasi saat tab tersembunyi, tapi target sudut tetap bergeser. Tanpa ini kartu
+           "mengejar" ketinggalan dan berputar kencang saat kembali. Sekarang: putar sendiri berhenti, seretan
+           dilepas, dan saat kembali kartu langsung diam di sisi terakhir, baru putar sendiri lagi setelah jeda. */
+        function jedaJendela() {
+            clearTimeout(jam);
+            if (awal) { awal = null; seret = false; wadah.classList.remove('digeser'); sudut = Math.round(tampil / 180) * 180; }
+            tiltTX = tiltTY = 0;
+        }
+        function lanjutJendela() {
+            if (document.hidden) return;
+            sudut = Math.round(sudut / 180) * 180; tampil = sudut; kec = 0; tiltX = tiltY = tiltTX = tiltTY = 0;
+            gambar(); tandaiSisi(); diArah = false; jadwalkan(8000);
+        }
+        window.addEventListener('blur', jedaJendela);
+        window.addEventListener('focus', lanjutJendela);
+        document.addEventListener('visibilitychange', function () { if (document.hidden) jedaJendela(); else lanjutJendela(); });
+        atur(); sinkronBelakang();
+    })();
+    </script>
 </body>
 </html>
